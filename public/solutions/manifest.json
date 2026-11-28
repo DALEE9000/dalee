@@ -1,57 +1,57 @@
 {
   "strang-differential-equations-linear-algebra": {
-    "sha": "03fc869afd5a8d4ddf3e400045a6228bf0be4cd2",
+    "sha": "62a65b77bc873e27798fcb7119ceaf5d6249c093",
     "tool": "3d672ddfc2f6",
-    "builtAt": "2026-11-27T16:02:32.415Z",
+    "builtAt": "2026-11-28T19:20:43.492Z",
     "problems": 460,
     "issues": 0
   },
   "strang-linear-algebra-and-learning-from-data": {
-    "sha": "efa1158cf18480178836c8391d11b99073870c22",
+    "sha": "1f812353f8c53e31152b0a0844fe652e7ca88644",
     "tool": "3d672ddfc2f6",
-    "builtAt": "2026-11-27T16:02:34.310Z",
+    "builtAt": "2026-11-28T19:20:46.385Z",
     "problems": 145,
     "issues": 1
   },
   "haberman-applied-partial-differential-equations": {
-    "sha": "3827709b8beff6844b8a0b321bb4b64e8033e538",
+    "sha": "2abf411ab07e4ce133a6df78f6cc707de695b354",
     "tool": "3d672ddfc2f6",
-    "builtAt": "2026-11-27T15:52:54.171Z",
+    "builtAt": "2026-11-28T19:20:50.040Z",
     "problems": 122,
     "issues": 0
   },
   "wasserman-all-of-statistics": {
-    "sha": "bc1de43fcdad4235f0924e7371f980b068c513ab",
+    "sha": "d23e642b029de6591803557aa3e486f78d545a33",
     "tool": "3d672ddfc2f6",
-    "builtAt": "2026-11-27T15:54:08.917Z",
+    "builtAt": "2026-11-28T19:22:02.199Z",
     "problems": 108,
     "issues": 1
   },
   "griffiths-introduction-to-electrodynamics": {
-    "sha": "aeae6b19e613db90e25c2006fe0f3404fc704b23",
+    "sha": "aa8ebd982b01d567db830524fdd5f30fc0cfc93c",
     "tool": "3d672ddfc2f6",
-    "builtAt": "2026-11-27T16:02:41.236Z",
+    "builtAt": "2026-11-28T19:22:11.870Z",
     "problems": 64,
     "issues": 0
   },
   "griffiths-introduction-to-quantum-mechanics": {
-    "sha": "efbb4608a0bc855ef2cf7d79d0f4e16aab06e2fc",
+    "sha": "98994f357f6e6834d00ab9c0129c2f7b3b55852a",
     "tool": "3d672ddfc2f6",
-    "builtAt": "2026-11-28T19:18:41.279Z",
+    "builtAt": "2026-11-28T19:22:14.241Z",
     "problems": 29,
-    "issues": 1
+    "issues": 0
   },
   "kundu-cohen-dowling-fluid-mechanics": {
-    "sha": "73fbf1b4b652ecaf49067983f8f9d25f317f23e4",
+    "sha": "3276a7eb7621dc9393625ea812f36c9939a132d1",
     "tool": "3d672ddfc2f6",
-    "builtAt": "2026-11-27T16:02:42.851Z",
+    "builtAt": "2026-11-28T19:22:16.123Z",
     "problems": 27,
     "issues": 0
   },
   "meyer-introductory-probability-and-statistical-applications": {
-    "sha": "6de3e7cf8d9eee841bd89bd37761ad58020aedd4",
+    "sha": "77386176732bea74c9e6f1b4c35f7a4f2eedc05b",
     "tool": "3d672ddfc2f6",
-    "builtAt": "2026-10-14T00:11:03.549Z",
+    "builtAt": "2026-11-28T19:22:10.223Z",
     "problems": 266,
     "issues": 0
   }
