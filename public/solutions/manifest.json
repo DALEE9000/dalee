@@ -1,50 +1,50 @@
 {
   "strang-differential-equations-linear-algebra": {
-    "sha": "62a65b77bc873e27798fcb7119ceaf5d6249c093",
+    "sha": "2a42f6354c0b2bc5dcff09221a28d68298a604c9",
     "tool": "3d672ddfc2f6",
-    "builtAt": "2026-11-28T19:20:43.492Z",
+    "builtAt": "2026-12-05T16:00:18.999Z",
     "problems": 460,
     "issues": 0
   },
   "strang-linear-algebra-and-learning-from-data": {
-    "sha": "1f812353f8c53e31152b0a0844fe652e7ca88644",
+    "sha": "aefe3dc7f606c4ed9fab196c09b3d8a370e44a96",
     "tool": "3d672ddfc2f6",
-    "builtAt": "2026-11-28T19:20:46.385Z",
+    "builtAt": "2026-12-05T16:00:21.797Z",
     "problems": 145,
     "issues": 1
   },
   "haberman-applied-partial-differential-equations": {
-    "sha": "2abf411ab07e4ce133a6df78f6cc707de695b354",
+    "sha": "edfb7eced80555be6dbe87e80e34b663bc15bb5b",
     "tool": "3d672ddfc2f6",
-    "builtAt": "2026-11-28T19:20:50.040Z",
+    "builtAt": "2026-12-05T16:00:25.395Z",
     "problems": 122,
     "issues": 0
   },
   "wasserman-all-of-statistics": {
-    "sha": "d23e642b029de6591803557aa3e486f78d545a33",
+    "sha": "6f6b29f2d30a79a5262f4c04af0a55a88aba98b5",
     "tool": "3d672ddfc2f6",
-    "builtAt": "2026-11-28T19:22:02.199Z",
+    "builtAt": "2026-12-05T16:01:40.916Z",
     "problems": 108,
     "issues": 1
   },
   "griffiths-introduction-to-electrodynamics": {
-    "sha": "aa8ebd982b01d567db830524fdd5f30fc0cfc93c",
+    "sha": "42be92056cb523f62258f3fb2c2d7b982de16167",
     "tool": "3d672ddfc2f6",
-    "builtAt": "2026-11-28T19:22:11.870Z",
+    "builtAt": "2026-12-05T16:01:43.023Z",
     "problems": 64,
     "issues": 0
   },
   "griffiths-introduction-to-quantum-mechanics": {
-    "sha": "190122af23325081263ef39f1adba9e98b9ae251",
+    "sha": "2b73ef21b81f22d953e2868a6a6a86e7b11be47e",
     "tool": "3d672ddfc2f6",
-    "builtAt": "2026-12-05T15:03:50.067Z",
+    "builtAt": "2026-12-05T16:01:44.785Z",
     "problems": 30,
     "issues": 0
   },
   "kundu-cohen-dowling-fluid-mechanics": {
-    "sha": "3276a7eb7621dc9393625ea812f36c9939a132d1",
+    "sha": "2aac9c4b1dc35592db741a04ed57b2a7488d518e",
     "tool": "3d672ddfc2f6",
-    "builtAt": "2026-11-28T19:22:16.123Z",
+    "builtAt": "2026-12-05T16:01:46.158Z",
     "problems": 27,
     "issues": 0
   },
