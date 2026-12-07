@@ -7,16 +7,16 @@
     "issues": 0
   },
   "strang-linear-algebra-and-learning-from-data": {
-    "sha": "a85e0166da47411f5ce08ff4d9d0d6cd47a8fc42",
+    "sha": "33b18efb52b03f54e0515bf4d56f2557404a763e",
     "tool": "3d672ddfc2f6",
-    "builtAt": "2026-12-05T16:28:58.908Z",
+    "builtAt": "2026-12-07T07:03:25.987Z",
     "problems": 145,
     "issues": 1
   },
   "haberman-applied-partial-differential-equations": {
-    "sha": "ade229412dd0b0c32c1b981dfb56a28233e9c2c9",
+    "sha": "1a963a7ee04acb6dab113c87141d93fe8fc5f949",
     "tool": "3d672ddfc2f6",
-    "builtAt": "2026-12-05T16:29:01.954Z",
+    "builtAt": "2026-12-07T07:03:28.364Z",
     "problems": 122,
     "issues": 0
   },
