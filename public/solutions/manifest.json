@@ -21,30 +21,30 @@
     "issues": 0
   },
   "wasserman-all-of-statistics": {
-    "sha": "edeb6ac0853e6a10964dbe9d1ad489a60b4f8aa9",
+    "sha": "8953f97021b7e7d66671e82f4bfd3f6bc8172f50",
     "tool": "3d672ddfc2f6",
-    "builtAt": "2026-12-05T16:30:17.561Z",
+    "builtAt": "2026-12-07T07:05:42.165Z",
     "problems": 108,
     "issues": 1
   },
   "griffiths-introduction-to-electrodynamics": {
-    "sha": "9f352975585b9ccc5c9dc6b1139f6e6af3bf6b7d",
+    "sha": "4d15f2885b481892c3ae93dd66ccb7fe086c26d0",
     "tool": "3d672ddfc2f6",
-    "builtAt": "2026-12-05T16:30:19.619Z",
+    "builtAt": "2026-12-07T07:05:45.139Z",
     "problems": 64,
     "issues": 0
   },
   "griffiths-introduction-to-quantum-mechanics": {
-    "sha": "ac577996f62ec751f1e9d8f0c947a57f7ef01784",
+    "sha": "f6b5e245f562d27b051d2861a64baa0d21a59e46",
     "tool": "3d672ddfc2f6",
-    "builtAt": "2026-12-07T07:00:59.088Z",
+    "builtAt": "2026-12-07T07:05:47.318Z",
     "problems": 30,
     "issues": 0
   },
   "kundu-cohen-dowling-fluid-mechanics": {
-    "sha": "2ac23c85282f20d621f51691aec10276a48f4ca3",
+    "sha": "f0a5fbe80069cf51949bf5cdd0c04fe834dff9c9",
     "tool": "3d672ddfc2f6",
-    "builtAt": "2026-12-05T16:30:22.664Z",
+    "builtAt": "2026-12-07T07:05:49.057Z",
     "problems": 27,
     "issues": 0
   },
