@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { useContext } from 'react';
 import { LibraryContext } from '@/components/Context';
 import { jersey, raleway } from '@/components/Fonts';
@@ -25,10 +26,10 @@ export default function BookSummary({
     desc,
     pages
 }) {
-    
+
     // Establishing context
     const context = useContext(LibraryContext);
-    
+
     return(
         <div className={styles['profile-container']}>
             <div
@@ -39,9 +40,12 @@ export default function BookSummary({
             >
                 <div className={styles['profile-cover-container']}>
                     <BookBounce>
-                        <img 
+                        <Image
+                            width={240}
+                            height={400}
+                            unoptimized
                             className={styles['profile-cover']}
-                            src={bookCover} 
+                            src={bookCover}
                             alt={title}
                         />
                     </BookBounce>

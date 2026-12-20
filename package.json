@@ -6,7 +6,9 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint app components"
+    "lint": "eslint app components",
+    "prebuild": "node tools/sync-hardcover.mjs --deploy",
+    "sync:library": "node tools/sync-hardcover.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.1.5",

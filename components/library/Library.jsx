@@ -180,6 +180,7 @@ export default function ReadBooks() {
           return me.category?.find(cat => cat.name === selectedCategory)?.list_books || [];
         }
 
+        setCurrentPage(1);
         setBookCategory(extractBooks(me, selectedCategory));
         setHardcoverLists([...me.myListsPart1, ...me.myListsPart2]);
       } catch (err) {
@@ -189,9 +190,7 @@ export default function ReadBooks() {
     fetchBooks();
   }, [listId, selectedCategory]);
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedCategory, listId]);
+
 
   const indexOfLastBook = currentPage * booksPerPage;
   const indexOfFirstBook = indexOfLastBook - booksPerPage;
@@ -203,7 +202,7 @@ export default function ReadBooks() {
   function scrollToId(id) {
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ 
+      el.scrollIntoView({
         behavior: 'smooth',
         block: 'start',
       });
@@ -225,23 +224,23 @@ export default function ReadBooks() {
         </AboutMeParagraph>
         <ul className={styles['category-list']} style={{ fontFamily: raleway.style.fontFamily }}>
           <li>
-            <button 
-              className={styles['category-button']} 
-              onClick={() => { 
-                setSelectedCategory("read"); 
+            <button
+              className={styles['category-button']}
+              onClick={() => {
+                setSelectedCategory("read");
                 setOpenCategory(null);
                 context.deactivateBookProfile();
                 scrollToId("scroll");
               }}
             >
-              <span className={categorySelectRead}>Books I've Read</span>
+              <span className={categorySelectRead}>Books I&apos;ve Read</span>
             </button>
           </li>
           <li>
-            <button 
-              className={styles['category-button']} 
-              onClick={() => { 
-                setSelectedCategory("currentlyReading"); 
+            <button
+              className={styles['category-button']}
+              onClick={() => {
+                setSelectedCategory("currentlyReading");
                 setOpenCategory(null);
                 context.deactivateBookProfile();
                 scrollToId("scroll");

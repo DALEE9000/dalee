@@ -1,77 +1,61 @@
 "use client"
 
-import '../globals.css';
-import clsx from 'clsx';
-import { useContext } from 'react';
-import { LibraryAnimation } from '@/components/TextAnimations';
-import ReadBooks from '@/components/library/Library';
-import styles from "@/components/home/Home.module.css";
-import { raleway } from '@/components/Fonts';
-import { AnimatePresence } from "framer-motion";
-import { LightUpText, AboutMeParagraph, DivAnimation } from '@/components/BoxAnimations';
+import { type CSSProperties, useContext, useEffect, useRef, useState } from 'react';
 import { StargazerContext } from '@/components/Context';
 import Stargazer from '@/components/Stargazer';
+import { DivAnimation } from '@/components/BoxAnimations';
+import { jersey, raleway } from '@/components/Fonts';
+import styles from '@/components/home/Home.module.css';
+import { markup } from './shelfMarkup';
+import { mount } from './interactive';
+import './shelf.css';
+
+let catalog: Promise<unknown> | undefined;
+
+function loadCatalog() {
+  return catalog ??= fetch('/shelf/books-v2.json').then(res => {
+    if (!res.ok) throw Error('Library unavailable');
+    return res.json();
+  }).catch(error => {
+    catalog = undefined;
+    throw error;
+  });
+}
 
 export default function LibraryClient() {
-
-  const context = useContext(StargazerContext);
-  const box1 = clsx(styles['twinkle-box'], styles['about-box1']);
-
-  const readingLists = [
-    {"link": "https://bookshop.org/shop/FAI", "title": "Foundation for American Innovation Bookshop"},
-    {"link": "https://natolibguides.info/natolibrary", "title": "NATO Library"},
-    {"link": "https://www.usni.org/press/books", "title": "United States Naval Institute"},
-    {"link": "https://press.stripe.com/", "title": "Stripe Press"}
-  ]
-
+  const { stargazer } = useContext(StargazerContext);
+  const root = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (stargazer || failed) return;
+    const el = root.current;
+    if (!el) return;
+    let active = true;
+    let dispose: (() => void) | undefined;
+    loadCatalog().then(data => {
+      if (!Array.isArray(data) || data.length !== 2) throw Error('Invalid library snapshot');
+      if (active) dispose = mount(el, [data[0],data[1]]);
+    }).catch(() => { if (active) setFailed(true); });
+    return () => {
+      active = false;
+      dispose?.();
+    };
+  }, [stargazer,failed]);
+  if (stargazer) return <Stargazer />;
+  if (failed) return <button onClick={() => setFailed(false)}>Reload library</button>;
   return (
     <>
-      <section id={styles['library']}>
-        <AnimatePresence mode="wait">
-          {!context.stargazer && (
-            <DivAnimation props={box1}>
-              <LibraryAnimation />
-
-              <AboutMeParagraph
-                props={styles['about-text']}
-              >
-                One personal attribute my friends would universally agree on is I am a prolific reader.
-              </AboutMeParagraph>
-
-              <AboutMeParagraph
-                props={styles['about-text']}
-              >
-                My online addiction is perusing through bespoke libraries from think tanks and government organizations on niche public policy. Some of my recommendations for organizations you should follow for reading lists are:
-
-              </AboutMeParagraph>
-
-              <ul
-                className={styles['about-text']}
-                style={{ fontFamily: raleway.style.fontFamily }}
-              >
-                {readingLists.map((item, index) =>
-                  <li key={index}>
-                    <a href={item.link} target="_blank" rel="noopener noreferrer">
-                      <LightUpText props={styles['link-props']}>{item.title}</LightUpText>
-                    </a>
-                  </li>
-                )}
-              </ul>
-
-              <AboutMeParagraph
-                props={styles['about-text']}
-              >
-                Otherwise, check out what I&apos;m reading!
-              </AboutMeParagraph>
-
-              <ReadBooks />
-
-            </DivAnimation>
-          )}
-        </AnimatePresence>
+      <link rel="preload" href="/shelf/books-v2.json" as="fetch" crossOrigin="anonymous" />
+      <section id={styles.library} aria-label="David A. Lee’s library">
+        <DivAnimation props={`${styles['twinkle-box']} ${styles['about-box1']} library-room`}>
+          <div
+            id="dal-night"
+            ref={root}
+            style={{ '--pixel': jersey.style.fontFamily, '--intro': raleway.style.fontFamily } as CSSProperties}
+            dangerouslySetInnerHTML={{__html:markup}}
+          />
+        </DivAnimation>
       </section>
-
-      {context.stargazer && <Stargazer />}
     </>
   );
 }

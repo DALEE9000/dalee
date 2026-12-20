@@ -15,6 +15,8 @@ export async function GET(req) {
 
     const response = await fetch("https://api.hardcover.app/v1/graphql", {
       method: "POST",
+      next: { revalidate: 600 },
+      signal: AbortSignal.timeout(10000),
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
@@ -51,7 +53,7 @@ export async function GET(req) {
                     }
                   }
                 }
-               
+
               currentlyReading: user_books(
                   where: { status_id: { _eq: 2 } },
                   order_by: { updated_at: desc_nulls_last }
@@ -80,12 +82,12 @@ export async function GET(req) {
               }
 
               category: lists(
-                where: { 
-                  list_books: { 
+                where: {
+                  list_books: {
                       list_id: { _eq: $listId }
-                  } 
+                  }
                 }
-                
+
               ) {
                 name
   							books_count
@@ -100,7 +102,7 @@ export async function GET(req) {
                     title
                     pages
                     description
-                    image { 
+                    image {
                       url
                     }
                     release_date
@@ -119,12 +121,12 @@ export async function GET(req) {
                   id
                   name
                 }
-              
+
               myListsPart2: lists(offset: 100) {
                   id
                   name
               }
-              
+
 
             }
           }
@@ -134,11 +136,11 @@ export async function GET(req) {
     });
 
     const text = await response.text();
-    console.log("Response text:", text);
+
 
     if (!response.ok) {
       return NextResponse.json(
-        { error: "Hardcover API error", details: text },
+        { error: "Hardcover API error" },
         { status: response.status }
       );
     }
@@ -152,7 +154,7 @@ export async function GET(req) {
   }
 }
 
-/* 
+/*
 Status queries
 
 status_id: { _eq: 1 } want to read
@@ -164,7 +166,7 @@ This query returns the joint condition of books that are BOTH on one of my lists
 
 query Anthropology {
   me {
-    lists(where: { 
+    lists(where: {
       id: { _eq: 167772 }
     }) {
       id
@@ -187,7 +189,7 @@ query Anthropology {
 query politicsAmerica: list_books(
   where: {
     list: {
-      name: {_eq: "Politics America"}, 
+      name: {_eq: "Politics America"},
       user_id: {_eq: 34855}
     }
   }
@@ -217,7 +219,7 @@ query MyOwned {
   list_books(
     where: {
       list: {
-        name: {_eq: "Politics America"}, 
+        name: {_eq: "Politics America"},
         user_id: {_eq: 34855}
       }
     }

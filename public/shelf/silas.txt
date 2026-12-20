@@ -1,0 +1,9 @@
+“Meow.ogg” by Dan Crosby (Dcrosby), recorded with his cat Silas.
+https://commons.wikimedia.org/wiki/File:Meow.ogg
+
+Creative Commons Attribution-ShareAlike 3.0 Unported
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Wikimedia Commons MP3 transcode, with credits added to the file metadata.
+Playback trims the edges, reduces low-frequency background noise, and
+fades the recording in and out. The sound remains under CC BY-SA 3.0.
