@@ -5,13 +5,13 @@ import styles from './Splash.module.css';
 export default function TitleAnimation() {
     return(
     <>
-        <span 
+        <span
             className={styles['arrow-cursor']}
             style={{
                 fontFamily: jersey.style.fontFamily,
             }}
         >
-            &gt; 
+            &gt;
         </span>
 
         <TypeAnimation
@@ -23,11 +23,11 @@ export default function TitleAnimation() {
                 500,
             ]}
             speed={50}
-            style={{ 
+            style={{
                 fontFamily: jersey.style.fontFamily,
             }}
             wrapper="span"
-            repeat={1}
+            repeat={0}
         />
     </>
     );

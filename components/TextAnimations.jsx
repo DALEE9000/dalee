@@ -16,7 +16,7 @@ export function BioAnimation() {
         >
             david a. lee is a...
         </span>
-    
+
         <TypeAnimation
             className={stylesHome['bio-animation']}
             preRenderFirstString={true}
@@ -31,7 +31,7 @@ export function BioAnimation() {
                 'policy expert',
                 1000,
             ]}
-            speed={40}
+            speed={90}
             style={{
                 fontFamily: raleway.style.fontFamily,
             }}
@@ -49,11 +49,12 @@ export function AboutMeAnimation() {
             sequence={[
                 'About Me',
             ]}
-            speed={40}
+            speed={90}
             style={{
                 fontFamily: jersey.style.fontFamily,
             }}
             wrapper="span"
+            preRenderFirstString
             repeat={0}
         />
     );
@@ -66,11 +67,12 @@ export function WritingAnimation() {
             sequence={[
                 'Writing',
             ]}
-            speed={40}
+            speed={90}
             style={{
                 fontFamily: jersey.style.fontFamily,
             }}
             wrapper="span"
+            preRenderFirstString
             repeat={0}
         />
     );
@@ -83,11 +85,12 @@ export function ResearchAnimation() {
             sequence={[
                 'Research',
             ]}
-            speed={40}
+            speed={90}
             style={{
                 fontFamily: jersey.style.fontFamily,
             }}
             wrapper="span"
+            preRenderFirstString
             repeat={0}
         />
     );
@@ -100,11 +103,12 @@ export function MathematicsAnimation() {
             sequence={[
                 'Nerd Corner',
             ]}
-            speed={40}
+            speed={90}
             style={{
                 fontFamily: jersey.style.fontFamily,
             }}
             wrapper="span"
+            preRenderFirstString
             repeat={0}
         />
     );
@@ -117,28 +121,30 @@ export function LibraryAnimation() {
             sequence={[
                 'Library',
             ]}
-            speed={40}
+            speed={90}
             style={{
                 fontFamily: jersey.style.fontFamily,
             }}
             wrapper="span"
+            preRenderFirstString
             repeat={0}
         />
     );
 }
 
-export function HireMeAnimation() {
+export function ContactAnimation() {
     return(
         <TypeAnimation
-            className={stylesHome['hire-me-animation']}
+            className={stylesHome['contact-animation']}
             sequence={[
-                'Hire Me',
+                'Contact Me',
             ]}
-            speed={40}
+            speed={90}
             style={{
                 fontFamily: jersey.style.fontFamily,
             }}
             wrapper="span"
+            preRenderFirstString
             repeat={0}
         />
     );
@@ -158,6 +164,7 @@ export function StargazerAnimation() {
                 height: '80%'
             }}
             wrapper="div"
+
             repeat={0}
         >
 
@@ -172,11 +179,12 @@ export function SWOT() {
             sequence={[
                 'SWOT, LLC4320, and HF Ocean Data Analysis',
             ]}
-            speed={40}
+            speed={90}
             style={{
                 fontFamily: jersey.style.fontFamily,
             }}
             wrapper="span"
+            preRenderFirstString
             repeat={0}
         />
     )

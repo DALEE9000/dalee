@@ -3,13 +3,13 @@ import HomeClient from './HomeClient';
 
 export const metadata: Metadata = {
   title: 'David A. Lee | Climate Researcher and Economist',
-  description: 'Researcher in physical oceanography, political economy, and applied statistics. Fiscal Policy Analyst at Center for NYC Affairs and Research Staff at Columbia University.',
+  description: 'Researcher in physical oceanography, political economy, and applied statistics. Senior Policy Advisor for Data and Technology Strategy in the New York State Executive Chamber.',
   alternates: {
     canonical: 'https://www.davidalee.dev',
   },
   openGraph: {
     title: 'David A. Lee | Climate Researcher and Economist',
-    description: 'Researcher in physical oceanography, political economy, and applied statistics. Fiscal Policy Analyst at Center for NYC Affairs and Research Staff at Columbia University.',
+    description: 'Researcher in physical oceanography, political economy, and applied statistics. Senior Policy Advisor for Data and Technology Strategy in the New York State Executive Chamber.',
     url: 'https://www.davidalee.dev',
   },
 };

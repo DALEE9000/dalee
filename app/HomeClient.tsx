@@ -6,7 +6,6 @@ import styles from '@/components/home/Home.module.css';
 import { useContext } from 'react';
 import { raleway } from '@/components/Fonts';
 import { BioAnimation } from '@/components/TextAnimations';
-import { AnimatePresence } from 'framer-motion';
 import { StargazerContext } from '@/components/Context';
 import HobbyCycle from '@/components/HobbyCycle';
 import { DivAnimation } from '@/components/BoxAnimations';
@@ -24,16 +23,13 @@ export default function HomeClient() {
     <>
       <div className={styles['starry-page']}>
 
-        <AnimatePresence mode="wait">
           {!context.stargazer && (
             <DivAnimation props={box1}>
               <BioAnimation />
             </DivAnimation>
           )}
-        </AnimatePresence>
 
 
-        <AnimatePresence mode="wait">
           {!context.stargazer && (
             <DivAnimation props={box2}>
               <h1
@@ -46,9 +42,7 @@ export default function HomeClient() {
               </h1>
             </DivAnimation>
           )}
-        </AnimatePresence>
 
-        <AnimatePresence mode="wait">
           {!context.stargazer && (
             <DivAnimation props={box3}>
               <p
@@ -73,7 +67,6 @@ export default function HomeClient() {
               </p>
             </DivAnimation>
           )}
-        </AnimatePresence>
 
         {context.stargazer && <Stargazer />}
 

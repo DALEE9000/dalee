@@ -6,7 +6,7 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint app components"
   },
   "dependencies": {
     "@next/third-parties": "^16.1.5",

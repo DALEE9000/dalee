@@ -12,7 +12,7 @@
 .research-animation,
 .mathematics-animation,
 .library-animation,
-.hire-me-animation {
+.contact-animation {
   font-size: 5vw;
   font-weight: 700;
 }
@@ -42,7 +42,8 @@
      backdrop-filter: blur re-filtered the animating starfield behind every
      box on every canvas frame, which was a constant GPU cost */
   background-color: rgba(0, 0, 0, 0.75);  /* Translucent black background */
-  border-radius: 50px;
+  --frame-radius: 50px;
+  border-radius: var(--frame-radius);
   position: relative;
   z-index: 1;
   box-shadow: 0 0 2rem 0.3rem #a683ff; /* */
@@ -81,10 +82,11 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  /* A square with side = width + height always covers the box's diagonal,
-     so no corner ever shows a gap mid-rotation, whatever the box shape */
+  /* A diagonal-sized square covers the frame at every angle. */
   width: calc(100cqw + 100cqh);
   height: calc(100cqw + 100cqh);
+  width: hypot(100cqw, 100cqh);
+  height: hypot(100cqw, 100cqh);
   background: linear-gradient(0deg, white 30%, #0a001d 50%, #1c1639 70%);
   animation: twinkle-spin 20s linear infinite;
   will-change: transform;
@@ -125,49 +127,18 @@
   justify-content: center;
 }
 
+/* Additional panels create their own rows. Empty rows would add a full gap
+   after the last panel, especially on phones. */
 #about,
-#research {
-  display: grid;
-  gap: 5vw;
-  grid-template-columns: 1fr 70vw 1fr;
-  grid-template-rows: 5vw repeat(3, auto);
-  justify-items: center;
-  align-content: flex-start;
-}
-
-/* Single content row — trailing empty rows would add ~10vw of dead space
-   between the content and the footer */
-#library {
-  display: grid;
-  gap: 5vw;
-  grid-template-columns: 1fr 70vw 1fr;
-  grid-template-rows: 5vw repeat(1, auto);
-  justify-items: center;
-  align-content: flex-start;
-}
-
-/* #mathematics matches #hire-me exactly so the footer lands the same way.
-   min-height (not height) so a long textbook list pushes the footer down
-   instead of overflowing behind it */
+#research,
+#library,
 #mathematics,
-#hire-me {
-  min-height: 140vh;
-  display: grid;
-  gap: 5vw;
-  grid-template-columns: 1fr 70vw 1fr;
-  grid-template-rows: 5vw repeat(3, auto);
-  justify-items: center;
-  align-content: flex-start;
-}
-
-/* min- rather than fixed height: the paginated feed can grow past 140vh
-   without spilling over the footer */
+#contact,
 #writing {
-  min-height: 140vh;
   display: grid;
   gap: 5vw;
   grid-template-columns: 1fr 70vw 1fr;
-  grid-template-rows: 5vw repeat(3, auto);
+  grid-template-rows: 5vw auto;
   justify-items: center;
   align-content: flex-start;
 }
@@ -188,13 +159,21 @@
 }
 
 .portrait {
+  margin-inline: auto;
+  box-sizing: border-box;
+  width: min(310px, 100%);
+  aspect-ratio: 1;
+  overflow: hidden;
   border-radius: 50%;
   border: 5px solid white;
-  grid-column: 2 / 3;
-  grid-row: 2 / 3;
-  /* The Image renders at 300px — don't let it overflow narrow phone columns */
-  max-width: 100%;
+}
+
+/* Frame the face and the skyline in the circle while retaining the full photo. */
+.portrait img {
+  display: block;
+  width: 140%;
   height: auto;
+  transform: translate(-22%, -18.8%);
 }
 
 .about-box1 {
@@ -230,10 +209,6 @@
   grid-row: 4 / 5;
 }
 
-.stargazer {
-  display: none;
-}
-
 .stargazer-box {
   cursor: pointer;
   display: flex;
@@ -245,7 +220,7 @@
   width: 30vw;
   height: 20vw;
   border: 0.5vw solid #606697;
-  background-color: rgba(0, 0, 0, 0.5); 
+  background-color: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(5px);
   padding: 0 1vw;
   position: absolute;
@@ -253,7 +228,7 @@
   left: 0;
   opacity: 0;
   transition: opacity 0.4s ease, transform 0.4s ease;
-  pointer-events: none; 
+  pointer-events: none;
 }
 
 .stargazer-box-visible {
@@ -277,18 +252,45 @@
     font-size: 5vw;
   }
 
+  /* Keep the desktop curve and mask, with a lighter rim on small screens. */
   .twinkle-box {
+    --frame-radius: clamp(26px, 8vw, 50px);
     padding-inline: 25px;
-    border-radius: 0px;
+    box-shadow: 0 0 23px 2px #a683ff9e, 0 0 7px #987cf580;
+  }
+
+  .twinkle-box > .twinkle-ring {
+    inset: 0;
+    padding: 4px;
+    background: #5e4985;
+  }
+
+  .twinkle-ring::before {
+    background: linear-gradient(0deg, #fffaff 24%, #c5a9ff 39%, #483367 53%, #261e44 72%, #8672b7);
+  }
+
+  .twinkle-ring::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 1px 1px #fffaff9c, inset -1px -1px #1009229e;
+    background: linear-gradient(140deg, #e2d8ff36, transparent 36% 65%, #21144626);
   }
 
   #about,
   #writing,
   #research,
   #mathematics,
-  #hire-me {
-    grid-template-rows: 25vw repeat(3, auto);
+  #contact {
+    grid-template-rows: 25vw auto;
     gap: 15vw;
+  }
+
+  #mathematics .twinkle-box {
+    box-sizing: border-box;
+    width: min(92vw, 44rem);
+    padding: clamp(18px, 5vw, 32px) clamp(14px, 4vw, 24px);
   }
 
   #library {
@@ -311,7 +313,7 @@
   .research-animation,
   .mathematics-animation,
   .library-animation,
-  .hire-me-animation {
+  .contact-animation {
     font-size: 10vw;
     font-weight: 700;
   }
@@ -321,12 +323,15 @@
     font-weight: 700;
   }
 
-  .about-text {
-    font-size: 5vw;
-  }
-
+  .about-text,
   .about-list {
     font-size: 5vw;
+    line-height: 1.35;
+  }
+
+  .link-props {
+    text-underline-offset: .18em;
+    text-decoration-thickness: 1px;
   }
 
   .stargazer-box {
@@ -335,5 +340,22 @@
     height: calc(100vw + 10vw);
     border: 2vw solid #606697;
     padding: 0 5vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twinkle-ring::before { animation: none; transform:translate(-50%,-50%); will-change:auto; }
+}
+
+/* Long proofs should not create rotating textures tens of thousands of pixels tall. */
+@container (height > 1250px) {
+  .twinkle-ring::before {
+    inset: 0;
+    width: auto;
+    height: auto;
+    animation: none;
+    transform: none;
+    will-change: auto;
+    background: linear-gradient(140deg,#fff,#7659b2 48%,#211939 78%,#9f86d6);
   }
 }

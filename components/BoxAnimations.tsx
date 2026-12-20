@@ -1,119 +1,31 @@
-"use client";
+import { raleway } from './Fonts';
+import homeStyles from './home/Home.module.css';
 
-import { motion, type Variants } from "framer-motion";
-import { raleway } from "./Fonts";
-import homeStyles from "./home/Home.module.css";
+type Block = {children: React.ReactNode; props: string};
 
-const boxVariants: Variants = {
-hidden: { opacity: 0, scale: 0.8 },
-visible: { opacity: 1, scale: 1, transition: { duration: 1, type: "spring", bounce: 0.5 } },
-};
-
-export function LightUpText({
-  children, props, style
-}: {
-  children: string;
-  props?: string;
-  style?: React.CSSProperties;
+export function LightUpText({children, props, style}: {
+  children: React.ReactNode; props?: string; style?: React.CSSProperties
 }) {
-
-    return (
-      <motion.span
-        className={props}
-        style={style}
-        whileHover={{
-        textShadow: '0 0 8px #cbcb85, 0 0 16px #cbcb85',
-        }}
-        transition={{ duration: 0.3 }}
-      >
-          {children}
-      </motion.span>
-    );
+  return <span className={`lit-link ${props || ''}`} style={style}>{children}</span>;
 }
 
-export function DivAnimation({
-  children, props
-}: {
-  children: React.ReactNode;
-  props: string;
-}) {
-
+export function DivAnimation({children, props}: Block) {
   return (
-    <motion.div
-        className={props}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-        variants={boxVariants}
-        exit={{ opacity: 0, y: -20 }}
-    >
-      {/* Compositor-friendly spinning gradient border (see .twinkle-ring) */}
+    <div className={`${props} arrive`}>
       <span className={homeStyles['twinkle-ring']} aria-hidden="true" />
       {children}
-    </motion.div>
+    </div>
   );
 }
 
-export function AboutMeParagraph({
-    children, props
-}: {
-    children: React.ReactNode;
-    props: string;
-}) {
-
-    return (
-        <motion.p
-          className={props}
-          style={{
-              fontFamily: raleway.style.fontFamily,
-          }}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          variants={boxVariants}
-        >
-            {children}
-        </motion.p>
-    )
+export function AboutMeParagraph({children, props}: Block) {
+  return <p className={props} style={raleway.style}>{children}</p>;
 }
 
-export function AboutMeList({
-    children, props
-}: {
-    children: React.ReactNode;
-    props: string;
-}) {
-
-    return (
-        <motion.ul
-          className={props}
-          style={{
-              fontFamily: raleway.style.fontFamily,
-          }}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          variants={boxVariants}
-        >
-            {children}
-        </motion.ul>
-    )
+export function AboutMeList({children, props}: Block) {
+  return <ul className={props} style={raleway.style}>{children}</ul>;
 }
 
-export function BookBounce({
-  children 
-}: {
-  children: React.ReactNode;
-}) {
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 200 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 100 }}
-      transition={{ duration: 1 }}
-    >
-      {children}
-    </motion.div>
-  )
+export function BookBounce({children}: Pick<Block,'children'>) {
+  return <div className="arrive">{children}</div>;
 }

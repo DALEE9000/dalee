@@ -27,13 +27,15 @@ export async function GET(request: Request) {
     // No headers (local dev) — auto:ip lets weatherapi geolocate the caller
   }
 
+  if (!apiKey) return NextResponse.json(null);
+  const options = { signal: AbortSignal.timeout(3500) };
   try {
     const [responseCurrent, responseAstro] = await Promise.all([
       fetch(
-        `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${encodeURIComponent(q)}`
+        `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${encodeURIComponent(q)}`, options
       ),
       fetch(
-        `https://api.weatherapi.com/v1/astronomy.json?key=${apiKey}&q=${encodeURIComponent(q)}`
+        `https://api.weatherapi.com/v1/astronomy.json?key=${apiKey}&q=${encodeURIComponent(q)}`, options
       ),
     ]);
 
@@ -47,8 +49,8 @@ export async function GET(request: Request) {
     ]);
 
     return NextResponse.json({
-      current: dataCurrent,
-      astronomy: dataAstro
+      current: {current: {precip_mm: dataCurrent.current.precip_mm, cloud: dataCurrent.current.cloud}},
+      astronomy: {astronomy: {astro: {sunrise: dataAstro.astronomy.astro.sunrise, sunset: dataAstro.astronomy.astro.sunset}}}
     });
   } catch (err) {
     console.error(err);

@@ -33,23 +33,16 @@ const jsonLd = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const spriteSheetURL = "/pixelart/space/spacesprites.png";
-
   return (
     <html lang="en">
-      <head>
-        {/* Warmed for after the splash — low priority so it doesn't compete
-            with the splash's own weather fetch and pixel-art layers */}
-        <link rel="preload" href="/pixelart/space/spacesprites.png" as="image" type="image/png" fetchPriority="low" />
-      </head>
       <body className="home-page">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <LayoutClient children={children} spriteSheetURL={spriteSheetURL} />
+        <LayoutClient>{children}</LayoutClient>
       </body>
-      <GoogleAnalytics gaId="G-SY4QB2DS8Q" />
+      {process.env.VERCEL_ENV === "production" && <GoogleAnalytics gaId="G-SY4QB2DS8Q" />}
     </html>
   );
 }

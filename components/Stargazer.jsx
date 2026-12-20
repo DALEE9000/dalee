@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import clsx from "clsx";
 import { StargazerAnimation } from "@/components/TextAnimations";
 import styles from "@/components/home/Home.module.css";
@@ -56,7 +56,7 @@ const Stargazer = () => {
     }, []);
 
 
-    const handleMove = (e) => {
+    const handleMove = useCallback((e) => {
         if (!isDragging) {
             return;
         }
@@ -73,7 +73,7 @@ const Stargazer = () => {
         frameID.current = requestAnimationFrame(() => {
             block.current.style.transform = `translate3d(${dragX.current}px, ${dragY.current}px, 0)`;
         });
-    };
+    }, [isDragging]);
 
     const handleMouseDown = (e) => {
         lastX.current = e.pageX;
@@ -82,9 +82,9 @@ const Stargazer = () => {
         setDragging(true);
     };
 
-    const handleMouseUp = () => {
+    const handleMouseUp = useCallback(() => {
         setDragging(false);
-    };
+    }, []);
 
     useEffect(() => {
         // Only listen while actually dragging — no document-wide mousemove
@@ -95,10 +95,11 @@ const Stargazer = () => {
         document.addEventListener('mouseup', handleMouseUp);
 
         return () => {
+            cancelAnimationFrame(frameID.current);
             document.removeEventListener('mousemove', handleMove);
             document.removeEventListener('mouseup', handleMouseUp);
         };
-    }, [isDragging]);
+    }, [isDragging, handleMove, handleMouseUp]);
 
     return (
     <>

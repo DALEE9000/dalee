@@ -2,7 +2,7 @@
 
 import { useClickAway} from "react-use";
 import { useState, useRef, useContext } from "react";
-import { motion } from "framer-motion";
+
 import { Sling as Hamburger } from "hamburger-react";
 import { jersey } from '@/components/Fonts';
 import { StargazerContext } from '@/components/Context';
@@ -11,6 +11,18 @@ import clsx from 'clsx';
 import Link from "next/link";
 import Socials from "@/components/Socials";
 import styles from "./Navbar.module.css";
+
+// Warm just the local index when someone points to Library.
+function warmLibrary() {
+    if (!document.getElementById('dal-night') && !document.querySelector('link[href="/shelf/books-v2.json"]')) {
+        const hint = document.createElement('link');
+        hint.rel = 'prefetch';
+        hint.as = 'fetch';
+        hint.crossOrigin = 'anonymous';
+        hint.href = '/shelf/books-v2.json';
+        document.head.append(hint);
+    }
+}
 
 export default function Navbar() {
     const context = useContext(StargazerContext);
@@ -25,7 +37,7 @@ export default function Navbar() {
         { href: "/nerd-corner", route: "Nerd Corner" },
         { href: "/library", route: "Library" },
         { href: "/writing", route: "Writing" },
-        { href: "/hireme", route: "Hire Me!" }
+        { href: "/contact", route: "Contact Me" }
     ]
 
     const burger = clsx({
@@ -44,67 +56,47 @@ export default function Navbar() {
 
     useClickAway(ref, () => setOpen(false));
 
-    const navContainer = {
-        visible: {
-            opacity: 1,
-            transition: {
-            staggerChildren: 0.03,
-            delayChildren: 0.03,
-            },
-        },
-        hidden: {
-            opacity: 1,
-        },
-    };
-
-    const itemVariant = {
-        visible: { opacity: 1, y: 0, transition: { duration: 0.1 } },
-        hidden: { opacity: 0, y: -20, transition: { duration: 0.1 } },
-    };
-
     return (
         <div className={burger} ref={ref}>
-            <div 
+            <div
                 className={styles["Hamburger"]}
             >
                 <Hamburger
-                    toggled={isOpen} 
-                    size={50} 
+                    toggled={isOpen}
+                    size={34}
+                    label="Menu"
                     toggle={setOpen}
                 />
             </div>
-                <motion.nav
-                    initial="hidden"
-                    animate={isOpen ? "visible" : "hidden" }
-                    exit="hidden"
-                    variants={navContainer}
-                >
-                    <ul 
+                {isOpen && <nav>
+                    <ul
                         id={thenavbar}
                     >
                         {links.map(({ href, route }) => (
-                            <motion.li 
+                            <li
                                 key={href}
                                 className={isOpen ? styles["list-item"] : styles["list-item-hidden"]}
-                                variants={itemVariant}
+
                             >
-                                <Link 
-                                    href={href} 
+                                <Link
+                                    href={href}
+                                    onPointerEnter={href === '/library' ? warmLibrary : undefined}
+                                    onFocus={href === '/library' ? warmLibrary : undefined}
                                     className={linkStyles}
                                     onClick={() => {
                                         setOpen(false)
                                         context.deactivateStargazer()
                                     }}
                                 >
-                                    <LightUpText className={linkStyles}>{route}</LightUpText>
+                                    <LightUpText props={linkStyles}>{route}</LightUpText>
                                 </Link>
-                            </motion.li>
+                            </li>
                         ))
                         }
 
-                        <motion.li 
+                        <li
                             className={isOpen? styles["list-item"] : styles["list-item-hidden"]}
-                            variants={itemVariant}
+
                         >
                             <button
                                 onClick={() => {
@@ -115,17 +107,17 @@ export default function Navbar() {
                             >
                                 <LightUpText props={linkStyles}>Stargazer</LightUpText>
                             </button>
-                        </motion.li>
+                        </li>
 
-                        <motion.li 
+                        <li
                             className={isOpen? styles["list-item"] : styles["list-item-hidden"]}
-                            variants={itemVariant}
+
                         >
                             <Socials />
-                        </motion.li>
+                        </li>
                     </ul>
-                </motion.nav>
-                
+                </nav>}
+
         </div>
     );
 }

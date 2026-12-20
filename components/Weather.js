@@ -11,7 +11,7 @@ export function getCachedWeather() {
         return data;
       }
     }
-  } catch (_) {
+  } catch {
     // sessionStorage unavailable (SSR, private browsing restrictions, etc.)
   }
   return null;
@@ -35,7 +35,7 @@ export async function getWeather() {
     // Cache result for 10 minutes
     try {
       sessionStorage.setItem(CACHE_KEY, JSON.stringify({ data: weatherData, timestamp: Date.now() }));
-    } catch (_) {
+    } catch {
       // sessionStorage full or unavailable
     }
 

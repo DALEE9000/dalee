@@ -3,7 +3,8 @@
     top: 0px;
     right: 0px;
     height: 100vh;
-    z-index: 10;
+    z-index: 60;
+    pointer-events: none;
 }
 
 @media (width <= 800px) {
@@ -19,21 +20,25 @@
 }
 
 .menu-on {
+    pointer-events:auto;
+    overflow-y:auto;
+    min-width:min(100vw,260px);
     background-color: rgba(0, 0, 0, 0.5);  /* Translucent black background */
     backdrop-filter: blur(5px);
 }
 
 .Hamburger {
+    pointer-events:auto;
     position: absolute;
-    top: 20px;
-    right: 20px;
+    top: 6px;
+    right: 9px;
 }
 
 #NavBar {
     list-style-type: none;
     margin: 0;
     position: relative;
-    top: 88px;
+    top: 60px;
     padding: 0;
     display: grid;
     grid-template-columns: 1fr;

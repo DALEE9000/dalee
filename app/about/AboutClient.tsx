@@ -4,9 +4,9 @@ import '../globals.css';
 import { useContext } from 'react';
 import clsx from 'clsx';
 import Image from 'next/image';
+import portrait from '@/public/scenes/portrait.webp';
 import { AboutMeAnimation } from '@/components/TextAnimations';
 import styles from "@/components/home/Home.module.css";
-import { AnimatePresence, motion } from "framer-motion";
 import { StargazerContext } from '@/components/Context';
 import { DivAnimation, AboutMeParagraph, AboutMeList } from '@/components/BoxAnimations';
 import { LightUpText } from '@/components/BoxAnimations';
@@ -19,9 +19,9 @@ export default function AboutClient() {
   const box1 = clsx(styles['about-box1']);
   const box2 = clsx(styles['twinkle-box'], styles['about-box2']);
 
-  const currentWork = [
+  const formerWork = [
     <> Fiscal Policy Analyst for the <a href="https://www.centernyc.org/" target="_blank" rel="noopener noreferrer"><LightUpText props={styles['link-props']}>Center for New York City Affairs</LightUpText></a> </>,
-    <> Oceanography Researcher in the <a href="https://ocean-transport.github.io/intro.html" target="_blank" rel="noopener noreferrer"><LightUpText props={styles['link-props']}>Ocean Transport Group</LightUpText></a> at Columbia University's Lamont Doherty Earth Observatory </>,
+    <> Oceanography Researcher in the <a href="https://ocean-transport.github.io/intro.html" target="_blank" rel="noopener noreferrer"><LightUpText props={styles['link-props']}>Ocean Transport Group</LightUpText></a> at Columbia University&apos;s Lamont Doherty Earth Observatory </>,
   ]
 
   const aboutParagraphs = [
@@ -32,26 +32,17 @@ export default function AboutClient() {
     <>
       <section id={styles['about']}>
 
-        <AnimatePresence mode="wait">
           {!context.stargazer && (
             <DivAnimation props={box1}>
-              <Image
-                unoptimized
-                className={styles['portrait']}
-                src="/images/portrait.jpeg"
-                width={300}
-                height={300}
-                alt="David A. Lee Portrait"
-              />
+              <div className={styles.portrait}>
+                <Image unoptimized src={portrait} alt="David A. Lee" />
+              </div>
             </DivAnimation>
           )}
-        </AnimatePresence>
 
-        <AnimatePresence mode="wait">
           {!context.stargazer && (
-            <motion.div
+            <div
               className={box2}
-              exit={{ opacity: 0, y: -20 }}
             >
               {/* This twinkle-box isn't a DivAnimation, so it needs its
                   spinning border rendered explicitly */}
@@ -67,7 +58,15 @@ export default function AboutClient() {
               </AboutMeParagraph>
 
               <AboutMeList props={styles['about-list']}>
-                {currentWork.map((item, index) =>
+                <li>Senior Policy Advisor for Data and Technology Strategy in the New York State Executive Chamber (Office of Gov. Kathy Hochul, Office of Performance Management and Innovation)</li>
+              </AboutMeList>
+
+              <AboutMeParagraph props={styles['about-text']}>
+                Formerly, I was:
+              </AboutMeParagraph>
+
+              <AboutMeList props={styles['about-list']}>
+                {formerWork.map((item, index) =>
                   <li key={`work-${index}`}>{item}</li>
                 )}
               </AboutMeList>
@@ -86,9 +85,8 @@ export default function AboutClient() {
               >
                 <a href="/dal_resume.pdf" target="_blank" rel="noopener noreferrer"><LightUpText props={styles['link-props']}>View my curriculum vitae.</LightUpText></a>
               </AboutMeParagraph>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
       </section>
 
       {context.stargazer && <Stargazer />}

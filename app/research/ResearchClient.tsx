@@ -5,7 +5,6 @@ import clsx from 'clsx';
 import { useContext } from 'react';
 import { ResearchAnimation, SWOT } from '@/components/TextAnimations';
 import styles from "@/components/home/Home.module.css";
-import { AnimatePresence } from "framer-motion";
 import { LightUpText, DivAnimation, AboutMeParagraph } from '@/components/BoxAnimations';
 import { StargazerContext } from '@/components/Context';
 import Stargazer from '@/components/Stargazer';
@@ -20,7 +19,6 @@ export default function ResearchClient() {
   return (
     <>
       <section id={styles['research']}>
-        <AnimatePresence mode="wait">
           {!context.stargazer && (
             <DivAnimation props={box1}>
               <ResearchAnimation />
@@ -38,9 +36,7 @@ export default function ResearchClient() {
               </AboutMeParagraph>
             </DivAnimation>
           )}
-        </AnimatePresence>
 
-        <AnimatePresence mode="wait">
           {!context.stargazer && (
             <DivAnimation props={box2}>
               <SWOT />
@@ -61,7 +57,7 @@ export default function ResearchClient() {
                   height: 'auto',
                   width: '100%' }}
               >
-                <iframe
+                <iframe loading="lazy"
                   title="vimeo-player"
                   src="https://player.vimeo.com/video/1087280103?h=a3ce494634&autoplay=1&muted=1&loop=1&background=1"
                   style={{
@@ -78,7 +74,6 @@ export default function ResearchClient() {
 
             </DivAnimation>
           )}
-        </AnimatePresence>
       </section>
 
       {context.stargazer && <Stargazer />}

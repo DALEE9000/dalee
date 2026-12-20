@@ -15,8 +15,18 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.join(__dirname),
   },
+  async headers() {
+    return ["/scenes/:path*", "/shelf/:path*", "/pixelart/enterbutton/:path*", "/socialmedia/:path*"].map(source => ({
+      source, headers: [{ key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }]
+    }));
+  },
   async redirects() {
     return [
+      {
+        source: "/hireme",
+        destination: "/contact",
+        permanent: true,
+      },
       {
         source: "/mathematics",
         destination: "/nerd-corner",

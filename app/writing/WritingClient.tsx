@@ -4,7 +4,6 @@ import '../globals.css';
 import { useContext } from 'react';
 import clsx from 'clsx';
 import SubstackFeed from './SubstackFeed';
-import { AnimatePresence } from 'framer-motion';
 import { raleway } from '@/components/Fonts';
 import { WritingAnimation } from '@/components/TextAnimations';
 import styles from "@/components/home/Home.module.css";
@@ -20,7 +19,6 @@ export default function WritingClient() {
     <>
       <section id={styles['writing']}>
 
-        <AnimatePresence mode="wait">
           {!context.stargazer && (
             <DivAnimation props={box1}>
               <WritingAnimation />
@@ -36,7 +34,6 @@ export default function WritingClient() {
               <SubstackFeed />
             </DivAnimation>
           )}
-        </AnimatePresence>
       </section>
 
       {context.stargazer && <Stargazer />}

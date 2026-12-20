@@ -25,7 +25,7 @@ function decodeEntities(s: string): string {
 
 export async function GET() {
   try {
-    const res = await fetch(FEED_URL, { next: { revalidate: 3600 } });
+    const res = await fetch(FEED_URL, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(5000) });
     if (!res.ok) {
       throw new Error(`Feed error: ${res.status}`);
     }

@@ -16,9 +16,9 @@ html, body {
 a:link,
 a:visited,
 a:hover,
-a:active { 
-  text-decoration: none; 
-} 
+a:active {
+  text-decoration: none;
+}
 
 .home-page {
   display: grid;
@@ -51,28 +51,61 @@ a:active {
   height: 100vh; /* Ensure full viewport height */
 }
 
-/* Keeps the footer at the true bottom of the page. The scrollable height is
-   set by the starfield canvas (100vw / 1.33 aspect ratio — see layoutClient),
-   which on landscape screens is taller than the viewport, so match whichever
-   is larger; on long pages the footer follows the content as before */
+/* Short pages fill the screen. The footer follows the last panel in flow. */
 .page-shell {
   display: flex;
   flex-direction: column;
-  min-height: max(100vh, calc(100vw / 1.33));
+  min-height: 100vh;
+  min-height: 100svh;
+  width: 100vw;
+  position: relative;
+  isolation: isolate;
 }
 
 .page-shell main {
-  flex: 1;
+  /* Share spare height above and below short pages. Long pages use no spacer. */
+  margin-block: auto;
 }
 
 footer {
-  margin-top: 50px;
+  --footer-gap: clamp(2.5rem, 4vw, 4rem);
   font-size: 1rem;
-  padding: 25px;
+  line-height: 1.25;
+  padding: var(--footer-gap) 1rem max(1.5rem, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #000 var(--footer-gap));
 }
 
-@media (width <= 800px) {
-  footer {
-    font-size: 1rem;
+footer p { margin: 0; }
+footer p + p { margin-top: .5rem; }
+
+/* Keep the sky at its natural aspect ratio without scrolling past the motto. */
+.night-viewport {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  z-index: -1;
+}
+.page-shell:has(footer[hidden]) { min-height: max(100svh, 75vw); }
+.night-scene { position: relative; }
+.night-scene img { display: block; width: 100%; height: auto; }
+.night-scene > span { position:absolute; overflow:hidden; }
+@keyframes twinkleFrames { to { transform:translateY(-100%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .night-scene > span > i {
+    display:block;
+    background: url('/scenes/twinkle.webp') no-repeat;
+    animation: twinkleFrames 1.5s steps(15,end) infinite;
   }
+}
+.splash-exit-wrapper { height:100dvh; overflow:clip; transition:opacity 230ms; }
+.splash-exit-wrapper[data-exiting="true"] { opacity:0; }
+.lit-link { transition: text-shadow .16s; }
+.lit-link:hover { text-shadow: 0 0 8px #cbcb85,0 0 16px #cbcb85; }
+@keyframes arrive { from { opacity: .42; transform: translateY(15px) scale(.992); } }
+@media (prefers-reduced-motion: no-preference) {
+  .arrive { animation: arrive 345ms cubic-bezier(.22,.72,.26,1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash-exit-wrapper, .lit-link { transition: none; }
 }

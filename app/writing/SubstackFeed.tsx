@@ -5,6 +5,8 @@ import { jersey, raleway } from "@/components/Fonts";
 import Pagination from "@/components/Pagination";
 import styles from "./Writing.module.css";
 
+import preview from './cached-posts.json';
+
 const PER_PAGE = 8;
 
 interface Post {
@@ -26,7 +28,7 @@ function formatDate(pubDate: string): string {
 }
 
 export default function SubstackFeed() {
-  const [posts, setPosts] = useState<Post[] | null>(null);
+  const [posts, setPosts] = useState<Post[]>(preview);
   const [page, setPage] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
   const firstRender = useRef(true);
@@ -36,10 +38,13 @@ export default function SubstackFeed() {
     fetch("/api/substack")
       .then((r) => (r.ok ? r.json() : { posts: [] }))
       .then((d) => {
-        if (!cancelled) setPosts(d.posts ?? []);
+        if (!cancelled && d.posts?.length) setPosts(d.posts.map((post: Post) => {
+          const cached = preview.find(p => p.original === post.image);
+          return cached ? {...post, image: cached.image} : post;
+        }));
       })
       .catch(() => {
-        if (!cancelled) setPosts([]);
+        // Keep the last successful feed when the upstream service is offline.
       });
     return () => {
       cancelled = true;
@@ -54,14 +59,6 @@ export default function SubstackFeed() {
     }
     listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [page]);
-
-  if (posts === null) {
-    return (
-      <p className={styles["feed-status"]} style={{ fontFamily: jersey.style.fontFamily }}>
-        loading articles...
-      </p>
-    );
-  }
 
   if (posts.length === 0) {
     // Feed unavailable — the intro paragraph above already links to Substack

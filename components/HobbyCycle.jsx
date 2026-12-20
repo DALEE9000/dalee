@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+
 import { raleway } from '@/components/Fonts';
 
 const hobbies = [
@@ -25,30 +25,32 @@ export default function TextLoop() {
         return Math.floor(Math.random() * arr.length);
     }
 
-    const [index, setIndex] = useState(getRandomElement(hobbies));
+    const [index, setIndex] = useState(() => getRandomElement(hobbies));
     const [visible, setVisible] = useState(true);
 
     useEffect(() => {
+    let timeout;
     const interval = setInterval(() => {
         setVisible(false); // start fade out
-        setTimeout(() => {
+        timeout = setTimeout(() => {
         setIndex((i) => (i + 1) % hobbies.length);
         setVisible(true); // fade in new text
         }, 300); // match fade out duration
     }, 3000);
-    return () => clearInterval(interval);
+    return () => { clearInterval(interval); clearTimeout(timeout); };
     }, []);
 
     return (
-        <motion.span
-            animate={{ opacity: visible ? 1 : 0 }}
-            transition={{ duration: 0.3 }}
+        <span
+
             style={{
             display: 'inline-block',
             fontFamily: raleway.style.fontFamily,
+            opacity: visible ? 1 : 0,
+            transition: "opacity .3s",
             }}
         >
             {hobbies[index]}
-        </motion.span>
+        </span>
     );
 }

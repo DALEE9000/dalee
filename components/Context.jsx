@@ -1,21 +1,24 @@
 "use client"
 
 import { useState, createContext } from "react";
+import { usePathname } from "next/navigation";
 
 const SplashContext = createContext();
 const StargazerContext = createContext();
 const LibraryContext = createContext();
 
 function SplashProvider(props) {
-    const [onSplash, setOnSplash] = useState(true);
+    const path = usePathname();
+    const [onSplash, setOnSplash] = useState(path === '/');
     const [isExiting, setIsExiting] = useState(false);
 
     function exitSplash() {
+        if (isExiting) return;
         setIsExiting(true);
         setTimeout(() => {
             setOnSplash(false);
             setIsExiting(false);
-        }, 800);
+        }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 230);
     }
 
     function offSplash() {

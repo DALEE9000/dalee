@@ -25,7 +25,6 @@ export default function PixelLoader({ complete, onDone }) {
   // When complete, jump to 100% then fade out
   useEffect(() => {
     if (!complete) return;
-    setProgress(100);
     const t = setTimeout(() => setFading(true), 350);
     return () => clearTimeout(t);
   }, [complete]);
@@ -55,12 +54,12 @@ export default function PixelLoader({ complete, onDone }) {
       <div className={styles['pixel-loader-bar-outer']}>
         <div
           className={`${styles['pixel-loader-bar-fill']} ${complete ? styles['pixel-loader-bar-complete'] : ''}`}
-          style={{ width: `${progress}%` }}
+          style={{ width: `${complete ? 100 : progress}%` }}
         />
       </div>
 
       <p className={styles['pixel-loader-percent']} style={{ fontFamily: jersey.style.fontFamily }}>
-        {Math.round(progress)}%
+        {complete ? 100 : Math.round(progress)}%
       </p>
 
       <p className={styles['pixel-loader-subtext']} style={{ fontFamily: jersey.style.fontFamily }}>
