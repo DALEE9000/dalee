@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/app/metadata';
 import { notFound } from 'next/navigation';
 import { textbooks, getTextbook } from '@/components/mathematics/books';
 import { getProblemIndex, getPdfLinks } from '@/components/mathematics/solutionsHtml';
@@ -16,16 +17,12 @@ export async function generateMetadata(
   const { slug } = await params;
   const book = getTextbook(slug);
   if (!book) return {};
-  return {
+  return pageMetadata({
+    path: `/nerd-corner/${slug}`,
+    preview: 'nerd-corner',
     title: `${book.title} | Nerd Corner | David A. Lee`,
     description: book.coverDescription,
-    alternates: { canonical: `https://www.davidalee.dev/nerd-corner/${slug}` },
-    openGraph: {
-      title: `${book.title} | Nerd Corner | David A. Lee`,
-      description: book.coverDescription,
-      url: `https://www.davidalee.dev/nerd-corner/${slug}`,
-    },
-  };
+  });
 }
 
 export default async function TextbookPage(

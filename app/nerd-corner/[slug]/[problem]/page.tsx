@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/app/metadata';
 import { notFound } from 'next/navigation';
 import { textbooks, getTextbook } from '@/components/mathematics/books';
 import {
@@ -30,13 +31,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!book) return {};
   const title = `Problem ${problem} | ${book.title} | Nerd Corner | David A. Lee`;
   const description = `Worked solution to problem ${problem} of ${book.author}'s ${book.title}.`;
-  const url = `https://www.davidalee.dev/nerd-corner/${slug}/${problem}`;
-  return {
+  return pageMetadata({
+    path: `/nerd-corner/${slug}/${problem}`,
+    preview: 'nerd-corner',
     title,
     description,
-    alternates: { canonical: url },
-    openGraph: { title, description, url },
-  };
+  });
 }
 
 export default async function ProblemPage({ params }: { params: Params }) {

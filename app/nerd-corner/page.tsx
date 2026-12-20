@@ -1,18 +1,12 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/app/metadata';
 import MathematicsClient from './MathematicsClient';
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: '/nerd-corner',
+  preview: 'nerd-corner',
   title: 'Nerd Corner | David A. Lee',
   description: 'Textbook solutions, worked problems, and visualizations.',
-  alternates: {
-    canonical: 'https://www.davidalee.dev/nerd-corner',
-  },
-  openGraph: {
-    title: 'Nerd Corner | David A. Lee',
-    description: 'Textbook solutions, worked problems, and visualizations.',
-    url: 'https://www.davidalee.dev/nerd-corner',
-  },
-};
+});
 
 export default function Mathematics() {
   return <MathematicsClient />;

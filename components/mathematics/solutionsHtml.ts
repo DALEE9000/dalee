@@ -35,8 +35,8 @@ export const getProblemIndex = cache(async (bookSlug: string): Promise<ProblemIn
 });
 
 export async function getProblemHtml(bookSlug: string, problem: string): Promise<string | null> {
-  // problem comes from the URL; keep it to what the build script emits
-  if (!/^[\w.]+$/.test(problem)) return null;
+  // Repeated problem numbers get a numeric suffix, e.g. 3.8.16-2.
+  if (!/^[\w.]+(?:-\d+)?$/.test(problem)) return null;
   const html = await read(bookSlug + '/problems/' + problem + '.html');
   return html?.replaceAll('preload="metadata"', 'preload="none"') ?? null;
 }
