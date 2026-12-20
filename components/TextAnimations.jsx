@@ -31,7 +31,7 @@ export function BioAnimation() {
                 'policy expert',
                 1000,
             ]}
-            speed={90}
+            speed={50}
             style={{
                 fontFamily: raleway.style.fontFamily,
             }}
