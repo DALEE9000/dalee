@@ -36,28 +36,41 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
-      - name: Install pandoc, poppler, epstopdf
+      - name: Check workbook revisions and generated PDFs
+        id: changes
+        run: node tools/tex2html/build-all.mjs --check ${{ inputs.force && '--force' || '' }} >> "$GITHUB_OUTPUT"
+
+      - name: Install TeX Live, Pandoc and PDF tools
+        if: steps.changes.outputs.needed == 'true'
         # pandoc from its release, not apt: Ubuntu's build is older than the
         # one the pipeline was developed against (3.12)
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q poppler-utils ghostscript texlive-font-utils
+          sudo apt-get install -y -q --no-install-recommends poppler-utils ghostscript latexmk lmodern \
+            texlive-font-utils texlive-latex-extra texlive-science texlive-pictures texlive-plain-generic \
+            texlive-fonts-recommended texlive-fonts-extra cm-super
           curl -fsSL -o /tmp/pandoc.deb https://github.com/jgm/pandoc/releases/download/3.12.1/pandoc-3.12.1-1-amd64.deb
           sudo dpkg -i /tmp/pandoc.deb
           pandoc --version | head -1
 
       - run: npm ci --no-audit --no-fund
+        if: steps.changes.outputs.needed == 'true'
 
       - name: Build changed manuals
+        if: steps.changes.outputs.needed == 'true'
         run: node tools/tex2html/build-all.mjs ${{ inputs.force && '--force' || '' }}
 
       - name: Commit and push
+        if: steps.changes.outputs.needed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git add public/solutions
           if git diff --cached --quiet; then
@@ -67,4 +80,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "solutions: re-render changed manuals"
+          gh auth setup-git
           git push

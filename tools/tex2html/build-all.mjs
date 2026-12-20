@@ -13,7 +13,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildManual } from './build.mjs';
+
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
@@ -35,7 +35,7 @@ const manifest = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manife
 // change in a repo: hash the tool sources and store it alongside the sha.
 const toolHash = (() => {
   const h = createHash('sha256');
-  const files = ['build.mjs', 'build-all.mjs', ...fs.readdirSync(path.join(here, 'lib')).map((f) => `lib/${f}`)];
+  const files = ['build.mjs', 'build-all.mjs', 'manuals.json', 'pdfs.py', ...fs.readdirSync(path.join(here, 'lib')).map((f) => `lib/${f}`)];
   for (const f of files.sort()) h.update(fs.readFileSync(path.join(here, f)));
   return h.digest('hex').slice(0, 12);
 })();
@@ -44,6 +44,31 @@ const toolHash = (() => {
 const git = (cwd, ...a) =>
   execFileSync('git', ['-c', 'core.longpaths=true', ...a], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim();
 
+function current(slug, sha) {
+  const prev = manifest[slug];
+  const folder = path.join(outRoot, slug);
+  if (force || prev?.sha !== sha || prev?.tool !== toolHash ||
+      !fs.existsSync(path.join(folder, 'index.json'))) return false;
+  try {
+    const pdf = path.join(folder, 'pdf');
+    const { full, chapters } = JSON.parse(fs.readFileSync(path.join(pdf, 'index.json'), 'utf8'));
+    return chapters.length > 0 && [full, ...chapters].every(({ file, version }) => {
+      const data = fs.readFileSync(path.join(pdf, file));
+      return createHash('sha256').update(data).digest('hex').slice(0, 16) === version;
+    });
+  } catch { return false; }
+}
+
+// Cheap scheduled check before installing Pandoc and TeX Live.
+if (args.includes('--check')) {
+  const needed = force || manuals.some(m => {
+    const sha = git(root, 'ls-remote', '--exit-code', 'https://github.com/' + m.repo + '.git', 'HEAD').split(/\s/)[0];
+    return !current(m.slug, sha);
+  });
+  console.log('needed=' + needed);
+  process.exit(0);
+}
+const { buildManual } = await import('./build.mjs');
 fs.mkdirSync(workDir, { recursive: true });
 fs.mkdirSync(outRoot, { recursive: true });
 const saveManifest = () => fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
@@ -63,14 +88,20 @@ for (const m of manuals) {
     const sha = git(repoDir, 'rev-parse', 'HEAD');
 
     const prev = manifest[m.slug];
-    if (!force && prev?.sha === sha && prev?.tool === toolHash && fs.existsSync(path.join(outRoot, m.slug, 'index.json'))) {
+    if (current(m.slug, sha)) {
       console.error(`${m.slug}: unchanged (${sha.slice(0, 7)})`);
       unchanged++;
       continue;
     }
 
     console.error(`${m.slug}: building ${sha.slice(0, 7)}${prev && prev.sha === sha ? ' (pipeline changed)' : ''}`);
+    // Reconstruct from individual chapters. A push may contain a newly
+    // started chapter even if the editor hasn't updated the merged PDF.
+    const merged = path.join(workDir, m.slug + '.tex');
+    execFileSync('python3', [path.join(here, 'pdfs.py'), m.slug,
+      '--repo', repoDir, '--merged', merged], { cwd: root, stdio: 'inherit' });
     const r = await buildManual({
+      merged,
       repoRoot: repoDir,
       doc: m.doc,
       outDir: path.join(outRoot, m.slug),

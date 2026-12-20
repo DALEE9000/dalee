@@ -3,13 +3,41 @@
 Renders every solutions manual listed in `manuals.json` into one HTML page per
 problem under `public/solutions/<book slug>/`. The site lists problems on the
 book page and serves each at `/nerd-corner/<book>/<problem>`. The output is
-committed, so the site is fully static. PDFs are linked, not embedded.
+committed, so the site is fully static. Each book page links to the compiled chapter PDFs and
+the complete manual. The browser downloads a PDF only when a reader opens it.
+
+## Updating an existing textbook
+
+Save each chapter as `chN/<doc>chapN.tex`, each part as
+`ptN/<doc>partN.tex`, or use Meyer's existing
+`Chapter N - Title/Chapter N - Title.tex` convention. Keep a complete
+standalone document with a section heading. For example, the Quantum
+Mechanics source for chapter 2 is `ch2/introquantummechanicschap2.tex`.
+Push the chapter, its figures, and any header changes to the workbook's
+main branch as usual. No site edit or hand-written PDF link is needed.
+
+The website job discovers chapter sources in numeric order and keeps the
+full manual's title and contents page. It rebuilds the combined document
+from those chapters and uses the same combined TeX for the HTML renderer.
+The job verifies the PDFs before replacing any links. Compilation errors
+fail the workflow, leaving the last deployed edition available. After
+correcting the source, push the fix or rerun the job.
+
+For a local WSL preview from the website directory, run
+`python3 -B tools/tex2html/pdfs.py`, optionally followed by one or more site
+slugs. It uses the current working files in `~/math` and `~/physics`,
+including uncommitted edits. It writes only the PDF set and its index into
+the site. Build the site again to refresh static pages. The command does
+not change the workbook checkout, interact with TeXpresso, or publish.
+Run `python3 -B tools/tex2html/test_pdfs.py` to exercise chapter discovery,
+successful updates and a failed compile with disposable workbooks.
 
 ## Layout
 
 ```
 tools/tex2html/
   manuals.json        registry: { slug, repo, doc, preset? } per manual
+  pdfs.py             discover chapters, assemble each manual and compile PDFs
   build-all.mjs       clone/fetch each repo, rebuild the changed ones, write manifest
   build.mjs           one manual: TeX -> pandoc -> KaTeX -> figures -> split
   lib/preprocess.mjs  TeX rewrites before pandoc; presets "qs" (default) and "meyer"
@@ -19,6 +47,8 @@ tools/tex2html/
 public/solutions/<slug>/
   index.json          { doc, chapters: [{ title, sections: [{ title, problems: [{ slug, number }] }] }] }
   problems/<n>.html   statement box + solution + its footnotes
+  pdf/index.json      title, filename, content version and page count for each PDF
+  pdf/*.pdf           full.pdf, chapter-N.pdf or part-N.pdf
   figs/*.svg|png
 public/solutions/manifest.json   per-slug: source sha, build time, problem count, issue count
 ```
@@ -60,8 +90,8 @@ anything under `tools/tex2html` rebuilds every manual on the next run.
 
 ## Rebuild locally
 
-Needs `pandoc`, `pdftocairo` (poppler) and `epstopdf` (TeX Live) on PATH; on
-this machine pandoc is in `~/.local/bin`, the other two come with TeX Live.
+The complete build needs Python 3.10+, Pandoc, Poppler, latexmk, epstopdf
+and TeX Live. The package list is in `.github/workflows/render-solutions.yml`.
 `katex` and `sharp` come from this repo's `npm install`.
 
 ```bash
@@ -116,7 +146,7 @@ figures referenced from `\includegraphics` as PDF, EPS or PNG.
 In dalee:
 
 1. Add the book to `components/mathematics/books.ts` as before (title,
-   author, PDF links). Its `slug` is the key everything else hangs on.
+   author, category and descriptions). Its `slug` is the key everything else hangs on.
 2. Add `{ "slug", "repo", "doc" }` to `manuals.json`: the same slug, the
    GitHub `owner/name`, and the full manual's `.tex` path relative to the repo
    root. If the manual does not use `\qs`, add a preset in
@@ -125,12 +155,10 @@ In dalee:
    `node tools/tex2html/build-all.mjs <slug>`. Read the log: it lists every
    math span KaTeX rejected, missing figures, and `\qs` boxes without a
    number. Fix those in the TeX (or extend the macro table in `lib/math.mjs`
-   if KaTeX lacks a command). Do not commit the local `public/solutions/<slug>`
-   output: CI renders with its own toolchain and the bytes differ, so a local
-   commit just churns. `git checkout -- public/solutions` to discard it.
-4. Commit `books.ts` and `manuals.json`, push. Within 15 minutes the cron
-   render builds the new manual and commits it; or run the workflow by hand
-   from the Actions tab for sooner.
+   if KaTeX lacks a command).
+4. Include the new textbook metadata, registry entry and generated PDF
+   set together so the first site build can verify every link. The workflow
+   will generate HTML and refresh the PDF set on its next run.
 
 In the new solutions repo, for push-to-live:
 

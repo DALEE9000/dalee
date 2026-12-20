@@ -17,12 +17,12 @@ import { processFigures } from './lib/figures.mjs';
 import { splitProblems } from './lib/split.mjs';
 import { findVideos, videoHtml } from './lib/videos.mjs';
 
-export async function buildManual({ repoRoot, doc, outDir, figBase, repo, preset = 'qs', log = console.error }) {
+export async function buildManual({ repoRoot, doc, merged, outDir, figBase, repo, preset = 'qs', log = console.error }) {
   const texPath = path.resolve(repoRoot, doc);
   const docDir = path.dirname(texPath);
   const docName = path.basename(texPath, '.tex');
 
-  const tex = preprocess(fs.readFileSync(texPath, 'utf8'), { preset, repoRoot });
+  const tex = preprocess(fs.readFileSync(merged ?? texPath, 'utf8'), { preset, repoRoot });
 
   let html = execFileSync(
     'pandoc',

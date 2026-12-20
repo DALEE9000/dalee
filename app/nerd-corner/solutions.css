@@ -156,3 +156,62 @@
   padding: 0.3rem 0.8rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.18);
 }
+
+/* Keep long unbreakable math in its own scrollable paragraph. */
+.solutions p:has(.katex), .solutions li:has(.katex) { overflow-x: auto; max-width:100%; }
+.solutions .fig img, .solutions video { max-width: 100%; height:auto; }
+
+/* Keep KaTeX's own line-break opportunities, never split a fraction or matrix. */
+@media (max-width: 800px) {
+  .solutions {
+    --math-scale: var(--reader-scale, 1);
+    font-size: clamp(1rem, 4vw, 1.125rem);
+    line-height: 1.55;
+  }
+
+  .solutions .problem,
+  .solutions .theorem {
+    padding: .7em .8em;
+    margin: 1em 0;
+  }
+
+  .solutions .theorem > :first-child { margin-top: 0; }
+  .solutions .theorem > :last-child { margin-bottom: 0; }
+  .solutions .fig img { box-sizing: border-box; }
+  .solutions ol, .solutions ul { padding-left: 1.25em; }
+
+  .solutions .katex {
+    font-size: calc(1.04em * var(--math-scale, 1));
+    overflow-wrap: normal;
+  }
+
+  .solutions .katex-display {
+    margin-block: .6em;
+    overscroll-behavior-x: contain;
+  }
+
+  .solutions .katex-display > .katex {
+    width: fit-content;
+    margin-inline: auto;
+    font-size: calc(1.04em * var(--math-scale, 1) * var(--fit, 1));
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  /* If a single inline expression is wider than the text column, only the
+     expression scrolls. Leave space for italic overhangs. */
+  .solutions :not(.katex-display) > .katex {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: middle;
+    overflow-x: auto;
+    overflow-y: hidden;
+    box-sizing: border-box;
+    padding: .16em .18em .16em .06em;
+    margin-block: -.16em;
+  }
+
+  .solutions p:has(.katex), .solutions li:has(.katex) {
+    overflow: visible;
+  }
+}

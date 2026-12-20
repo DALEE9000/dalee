@@ -7,43 +7,152 @@
   margin-bottom: 1.5rem;
 }
 
-/* INDEX PAGE — category headers */
+/* Textbook previews use the same plots as the worked solutions. */
+.category {
+  container-type: inline-size;
+  margin-top: clamp(1.8rem, 4vw, 3rem);
+}
 
 .category-header {
-  font-size: clamp(1.4rem, 3vw, 2.5rem);
-  font-weight: 700;
-  margin: 2.5rem 0 0;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: clamp(1.45rem, 2.65vw, 2.5rem);
+  line-height: 1.06;
+  text-wrap: balance;
+  margin: 0 0 .85rem;
 }
 
-/* INDEX PAGE — textbook card link */
+.catalog {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: clamp(.65rem, 1.5vw, 1.35rem);
+}
 
 .textbook-card {
-  display: block;
-  padding: 1.5rem 2rem;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  display: flex;
+  flex-direction: column;
+  /* Keep the page as the scroll container for view-driven previews. */
+  overflow: clip;
+  border: 1px solid #b59aff47;
   border-radius: 1rem;
-  margin-top: 1.5rem;
+  background: #0b0812eb;
   color: white;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.textbook-card:hover {
-  border-color: rgba(255, 255, 255, 0.7);
-  box-shadow: 0 0 1rem #a683ff55;
+.preview {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  height: clamp(8.5rem, 17cqw, 13rem);
+  background:
+    radial-gradient(#aa98d229 .75px, transparent 1px) center / 12px 12px,
+    radial-gradient(ellipse at 50% 90%, #261947, transparent 80%), #090712;
+  border-bottom: 1px solid #b59aff29;
+}
+
+.preview img {
+  box-sizing: border-box;
+  object-fit: contain;
+  padding: .9rem;
+  mix-blend-mode: screen;
+  filter: contrast(1.1) brightness(1.15);
+}
+
+.caption {
+  flex: 1;
+  padding: 1rem 1.1rem 1.2rem;
+  overflow-wrap: anywhere;
 }
 
 .textbook-card-title {
-  font-size: clamp(1.2rem, 2.5vw, 2rem);
+  font-size: clamp(1.35rem, 1.8vw, 1.85rem);
+  line-height: 1.05;
+  text-wrap: pretty;
 }
 
 .textbook-card-author {
-  font-size: clamp(0.9rem, 1.5vw, 1.2rem);
-  color: rgba(255, 255, 255, 0.55);
-  margin-top: 0.3rem;
+  font-size: clamp(.95rem, 1.15vw, 1.1rem);
+  line-height: 1.3;
+  color: #c2bacd;
+  margin-top: .45rem;
 }
 
+.textbook-card:is(:hover, :focus-visible) {
+  border-color: #c6acff;
+  box-shadow: 0 0 1rem #a683ff47;
+}
+
+@container (max-width: 42rem) {
+  .catalog { grid-auto-flow: row; }
+  .textbook-card { flex-direction: row; align-items: center; border-radius: .8rem; }
+  .preview {
+    flex: 0 0 33%;
+    align-self: stretch;
+    height: auto;
+    min-height: clamp(5.6rem, 26cqw, 7rem);
+    border: 0;
+    border-right: 1px solid #b59aff29;
+  }
+  .preview img { padding: .4rem; }
+  .caption { padding: .85rem clamp(.7rem, 3.5cqw, 1.15rem); }
+  .textbook-card-title { font-size: clamp(1.2rem, 5.8cqw, 1.45rem); }
+  .textbook-card-author { font-size: .9rem; margin-top: .3rem; }
+}
+
+/* Two local strips of 32 frames sampled from the workbook videos. */
+.film { display: none; }
+
+@keyframes playPlot {
+  to { background-position-y: 100%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .textbook-card { transition: border-color .2s, box-shadow .2s; }
+  .preview img { transition: transform .28s, opacity .18s; }
+  .textbook-card:is(:hover, :focus-visible) img { transform: scale(1.045); }
+  .film {
+    display: block;
+    width: min(92%, 26cqw);
+    aspect-ratio: 7 / 4;
+    background-size: 100% 3200%;
+    background-repeat: no-repeat;
+    mix-blend-mode: screen;
+    opacity: 0;
+    transition: opacity .18s;
+  }
+  .textbook-card:is(:hover, :focus-visible) .film {
+    opacity: 1;
+    background-image: var(--frames);
+    animation: playPlot 3.5s steps(31) infinite alternate;
+  }
+  .textbook-card:is(:hover, :focus-visible) .preview:has(.film) img { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: none) {
+  @supports (animation-timeline: view()) {
+    /* Start and end on the figure. Touch scrolling plays the sampled plot. */
+    @keyframes showPlot {
+      0%, 100% { opacity: 0; }
+      13%, 87% { opacity: 1; }
+    }
+    @keyframes showFigure {
+      0%, 100% { opacity: 1; }
+      13%, 87% { opacity: 0; }
+    }
+    .textbook-card .film {
+      background-image: var(--frames);
+      animation: playPlot 1s steps(31) both, showPlot 1s linear both;
+      animation-timeline: view();
+      animation-range: cover 12% cover 74%;
+    }
+    .preview:has(.film) img {
+      animation: showFigure 1s linear both;
+      animation-timeline: view();
+      animation-range: cover 12% cover 74%;
+    }
+  }
+}
 
 /* TEXTBOOK PAGE — chapter dropdowns */
 
@@ -168,12 +277,6 @@
   margin: 0 0 1.5rem;
 }
 
-@media (max-width: 800px) {
-  .textbook-card {
-    padding: 1rem 1.2rem;
-  }
-}
-
 /* TEXTBOOK PAGE — per-problem index (rendered TeX) */
 
 .problem-group {
@@ -235,6 +338,46 @@
   background-color: rgba(0, 0, 0, 0.95);
 }
 
+.math-size { display: none; }
+
+@media (max-width: 800px) {
+  .problem-box .back-link { margin-bottom: .35rem; }
+  .problem-box .book-author { margin: .4rem 0 1.15rem; color: #b9b4c4; }
+  .problem-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .25rem;
+  }
+  .problem-heading .book-title { margin: 0; font-size: clamp(1.35rem, 6vw, 2rem); }
+  .math-size {
+    display: flex;
+    align-items: center;
+    color: #dbceff;
+    font-size: 1.15rem;
+    background: #a683ff14;
+    box-shadow: inset 0 0 0 1px #b69afa52;
+    border-radius: 8px;
+  }
+  .math-size button {
+    color: inherit;
+    font: inherit;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .math-size button:disabled { opacity: .4; cursor: default; }
+  .math-size button:active, .math-size button:focus-visible { color: #fff; background: #a683ff36; }
+  .chapter-toggle > span:first-child { min-width: 0; overflow-x: auto; }
+  .book-author :global(.katex), .chapter-toggle :global(.katex),
+  .problem-group-title :global(.katex) { font-size: 1.04em; }
+}
+
 /* TEXTBOOK PAGE — PDF link rows (replaced the inline PDF embeds) */
 
 .pdf-links {
@@ -264,4 +407,10 @@
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 999px;
   color: rgba(255, 255, 255, 0.6);
+}
+
+@media (max-width: 800px) {
+  .problem-chip, .problem-nav a, .back-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; box-sizing: border-box; }
+  .problem-nav { gap: 6px; flex-wrap: wrap; }
+  .problem-group-title { overflow-x:auto; }
 }

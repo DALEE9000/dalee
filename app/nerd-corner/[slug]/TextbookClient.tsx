@@ -3,7 +3,6 @@
 import clsx from 'clsx';
 import Link from 'next/link';
 import { useState, useContext } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { DivAnimation, AboutMeParagraph, LightUpText } from '@/components/BoxAnimations';
 import { StargazerContext } from '@/components/Context';
 import Stargazer from '@/components/Stargazer';
@@ -11,7 +10,8 @@ import { jersey } from '@/components/Fonts';
 import { raleway } from '@/components/Fonts';
 import homeStyles from '@/components/home/Home.module.css';
 import mathStyles from '@/app/nerd-corner/Mathematics.module.css';
-import type { Textbook, Chapter } from '@/components/mathematics/books';
+import type { PdfLinkData } from '@/components/mathematics/solutionsHtml';
+import type { Textbook } from '@/components/mathematics/books';
 import type { ProblemIndex } from '@/components/mathematics/solutionsHtml';
 
 // PDFs are linked, not embedded: an iframe pulled the whole file on open.
@@ -58,7 +58,7 @@ function ProblemIndexList({ bookSlug, index }: { bookSlug: string; index: Proble
               <div className={mathStyles['problem-chips']}>
                 {section.problems.map((p) => (
                   <Link
-                    key={p.slug}
+                    key={p.slug} prefetch={false}
                     href={`/nerd-corner/${bookSlug}/${p.slug}`}
                     className={mathStyles['problem-chip']}
                     style={{ fontFamily: jersey.style.fontFamily }}
@@ -98,31 +98,17 @@ function Dropdown(
         </span>
       </button>
 
-      <AnimatePresence initial={false}>
         {open && (
-          <motion.div
-            className={mathStyles['chapter-content']}
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: 'easeInOut' }}
-          >
+          <div className={mathStyles["chapter-content"] + " arrive"}>
             {children}
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </div>
   );
 }
 
-// Each chapter is a PDF link. Animations are no longer listed here: the build
-// attaches them to their problem's page (tools/tex2html/lib/videos.mjs).
-function ChapterDropdown({ chapter }: { chapter: Chapter }) {
-  return <PdfLink href={chapter.pdfUrl} label={chapter.title} />;
-}
-
 export default function TextbookClient(
-  { book, index }: { book: Textbook; index: ProblemIndex | null }
+  { book, index, pdfs }: { book: Textbook; index: ProblemIndex | null; pdfs: PdfLinkData[] }
 ) {
   const context = useContext(StargazerContext);
   const box1 = clsx(homeStyles['twinkle-box'], homeStyles['about-box1']);
@@ -130,7 +116,6 @@ export default function TextbookClient(
   return (
     <>
       <section id={homeStyles['mathematics']}>
-        <AnimatePresence mode="wait">
           {!context.stargazer && (
             <DivAnimation props={box1}>
               <Link href="/nerd-corner" className={mathStyles['back-link']}>
@@ -161,16 +146,10 @@ export default function TextbookClient(
               )}
 
               <div className={mathStyles['pdf-links']}>
-                {book.fullSolutionsPdfUrl && (
-                  <PdfLink href={book.fullSolutionsPdfUrl} label="Full Solutions" />
-                )}
-                {book.chapters.map((chapter, i) => (
-                  <ChapterDropdown key={i} chapter={chapter} />
-                ))}
+                {pdfs.map(pdf => <PdfLink key={pdf.href} {...pdf} />)}
               </div>
             </DivAnimation>
           )}
-        </AnimatePresence>
       </section>
 
       {context.stargazer && <Stargazer />}

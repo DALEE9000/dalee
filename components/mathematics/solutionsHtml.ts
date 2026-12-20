@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { cache } from 'react';
 
 // Per-problem HTML built by tools/tex2html/build-all.mjs into
 // public/solutions/<book slug>/ and committed, so everything here is plain
@@ -23,7 +24,7 @@ async function read(rel: string): Promise<string | null> {
   }
 }
 
-export async function getProblemIndex(bookSlug: string): Promise<ProblemIndex | null> {
+export const getProblemIndex = cache(async (bookSlug: string): Promise<ProblemIndex | null> => {
   const text = await read(`${bookSlug}/index.json`);
   if (!text) return null;
   try {
@@ -31,12 +32,13 @@ export async function getProblemIndex(bookSlug: string): Promise<ProblemIndex | 
   } catch {
     return null;
   }
-}
+});
 
 export async function getProblemHtml(bookSlug: string, problem: string): Promise<string | null> {
   // problem comes from the URL; keep it to what the build script emits
   if (!/^[\w.]+$/.test(problem)) return null;
-  return read(`${bookSlug}/problems/${problem}.html`);
+  const html = await read(bookSlug + '/problems/' + problem + '.html');
+  return html?.replaceAll('preload="metadata"', 'preload="none"') ?? null;
 }
 
 // Reading order with chapter and section titles, for prev/next and breadcrumbs.
@@ -52,4 +54,23 @@ export function flattenProblems(index: ProblemIndex) {
       })),
     ),
   );
+}
+
+type Pdf = {title: string; file: string; version: string; pages: number};
+export type PdfLinkData = {label: string; href: string};
+
+// Only read the manifest at build time. Never send the PDFs with the book page.
+// Missing or incomplete sets must fail the build instead of shipping broken links.
+export async function getPdfLinks(slug: string): Promise<PdfLinkData[]> {
+  const folder = path.join(root, slug, 'pdf');
+  const {full, chapters}: {full: Pdf; chapters: Pdf[]} =
+    JSON.parse(await fs.readFile(path.join(folder, 'index.json'), 'utf8'));
+  if (full.file !== 'full.pdf' || !chapters.length) throw new Error('Incomplete PDF index for ' + slug);
+  return Promise.all([full, ...chapters].map(async ({title, file, version, pages}) => {
+    if (!/^(?:full|(?:chapter|part)-\d+)\.pdf$/.test(file) || !/^[a-f0-9]{16}$/.test(version)
+        || !(pages > 0) || !title || !(await fs.stat(path.join(folder, file))).isFile()) {
+      throw new Error('Invalid solution PDF for ' + slug + '/' + file);
+    }
+    return {label:title, href:`/solutions/${slug}/pdf/${file}?v=${version}`};
+  }));
 }

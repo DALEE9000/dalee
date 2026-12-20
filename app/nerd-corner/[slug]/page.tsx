@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { textbooks, getTextbook } from '@/components/mathematics/books';
-import { getProblemIndex } from '@/components/mathematics/solutionsHtml';
+import { getProblemIndex, getPdfLinks } from '@/components/mathematics/solutionsHtml';
 import TextbookClient from './TextbookClient';
 // chapter and section titles can contain rendered math
 import 'katex/dist/katex.min.css';
@@ -34,6 +34,6 @@ export default async function TextbookPage(
   const { slug } = await params;
   const book = getTextbook(slug);
   if (!book) notFound();
-  const index = await getProblemIndex(slug);
-  return <TextbookClient book={book} index={index} />;
+  const [index, pdfs] = await Promise.all([getProblemIndex(slug), getPdfLinks(slug)]);
+  return <TextbookClient book={book} index={index} pdfs={pdfs} />;
 }
