@@ -34,7 +34,6 @@ function Landscape({palette, opacity}) {
 export default function Parallax() {
   const {sky, hour, astro, weather, moon} = useWeather({refreshConditions:true});
   const [clock, setClock] = useState(720);
-  const [review, setReview] = useState(null);
   useEffect(() => {
     let timer;
     function update() {
@@ -51,26 +50,13 @@ export default function Parallax() {
       document.removeEventListener('visibilitychange',update);
     };
   }, []);
-  // The private local preview can scrub the actual sky without remounting
-  // the page, restarting the typewriter or calling the weather service.
-  useEffect(() => {
-    if (hour == null || !['127.0.0.1','localhost'].includes(location.hostname)) return;
-    function preview(event) {
-      const data = event.data;
-      if (event.source !== window.parent || !['http://127.0.0.1:3001','http://localhost:3001',location.origin].includes(event.origin)) return;
-      if (data?.type === 'splash-hour' && skies.includes(data.sky) && Number.isFinite(data.hour) && data.hour >= 0 && data.hour < 24)
-        setReview({hour:data.hour, sky:data.sky});
-    }
-    window.addEventListener('message', preview);
-    return () => window.removeEventListener('message', preview);
-  }, [hour]);
 
   const [time,kind='clear'] = /^(dawn|dusk|day|night)(-|$)/.test(sky) ? sky.split('-') : ['day',sky];
   const demo = skies.includes(kind) || hour != null;
-  const now = demo ? (review?.hour ?? hour ?? previewTimes[time])*60 : clock;
+  const now = demo ? (hour ?? previewTimes[time])*60 : clock;
   const scene = solarPhase(now, demo ? sampleDay : astro);
   const {phase,east,glow,daylight,moonLight,sunlight,warmth,nightDepth} = scene;
-  const condition = review?.sky || (skies.includes(kind) ? kind : weatherKind(weather));
+  const condition = skies.includes(kind) ? kind : weatherKind(weather);
   const rain = condition==='rain' || condition==='storm';
   const heavy = condition==='overcast' || condition==='storm';
   const clear = condition==='clear';

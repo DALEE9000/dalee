@@ -20,6 +20,9 @@
 # production
 /build
 
+# Local video exports for social posts
+/media/animations/
+
 # misc
 .DS_Store
 *.pem

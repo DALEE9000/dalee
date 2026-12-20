@@ -46,7 +46,6 @@ export const seoMetadata: Metadata = {
     description: 'Researcher in physical oceanography, political economy, and applied statistics. Senior Policy Advisor for Data and Technology Strategy in the New York State Executive Chamber.',
   }),
   icons: {
-    icon: '/favicon.ico',
-    apple: '/apple-touch-icon.png',
+    apple: { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
   },
 };
