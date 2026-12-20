@@ -340,3 +340,100 @@ body:has(#catalogDrawer[open],.veil[open]){overflow:hidden}
  #dal-night .hero .row{justify-content:center}
  #dal-night .scene{bottom:119px}
 }
+
+/* Use the same controls, book dialog and filter state in both layouts. */
+#dal-night .view-switch {
+  display:flex; align-items:center; padding:3px; gap:2px;
+  font:20px/1 var(--pixel); color:var(--lilac);
+  background:#160f25; border:1px solid #665080; border-radius:7px;
+  box-shadow:0 2px #100b19;
+}
+#dal-night .view-switch button {
+  display:flex; align-items:center; justify-content:center; gap:7px;
+  min-height:38px; padding:0 11px; border-radius:4px;
+}
+#dal-night .view-switch [aria-pressed=true] {
+  color:var(--star); background:#452f5c; box-shadow:inset 0 2px #61447b,inset 0 -2px #311d47;
+}
+#dal-night .view-switch button:hover {color:#fff}
+#dal-night .hero .row {flex-wrap:wrap;max-width:55%;gap:10px}
+#dal-night .shelf-options span {font-size:0;width:0;margin:0}
+#dal-night .shelf-options button {width:31px}
+#dal-night[data-layout=table] .cabinet {background:#160f24;padding:0 3.8%;box-shadow:none}
+#dal-night[data-layout=table] .cabinet > :is(.post,.plank,.books){display:none}
+#dal-night[data-layout=table] .casefoot {background:#160f24;padding-block:14px;border-top:2px solid #765793}
+#dal-night #tableScroll {max-height:clamp(340px,60dvh,690px);overflow:auto;scroll-padding-top:48px;scrollbar-color:#8463ac #211734}
+#dal-night #tableScroll:focus-visible {outline:2px solid var(--lilac);outline-offset:2px}
+#dal-night table {border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;font:500 15px/1.38 var(--intro);color:var(--muted);font-variant-numeric:tabular-nums}
+#dal-night th {position:sticky;top:0;z-index:1;background:#302143;box-shadow:inset 0 -2px #614576;text-align:left}
+#dal-night th button {display:block;width:100%;min-height:46px;text-align:inherit;padding:0 8px;font:20px/1 var(--pixel);color:var(--lilac)}
+#dal-night th button:focus-visible {outline-offset:-3px}
+#dal-night th[aria-sort] button {color:var(--star)}
+#dal-night th[aria-sort=ascending] button::after {content:' ↑'}
+#dal-night th[aria-sort=descending] button::after {content:' ↓'}
+#dal-night :is(th,td):first-child {width:7%;text-align:center;color:#b99bdb}
+#dal-night th:nth-child(3) {width:23%}
+#dal-night :is(th,td):is(:nth-child(4),:nth-child(5)) {width:10%;text-align:right}
+#dal-night :is(th,td):last-child {width:13%;text-align:center}
+#dal-night tbody tr {cursor:pointer}
+#dal-night tbody tr:nth-child(even) {background:#211632}
+#dal-night tbody tr:is(:hover,:focus-within) {background:#39264f}
+#dal-night td {padding:9px 8px;border-bottom:1px solid #3d2b51;overflow-wrap:anywhere}
+#dal-night td:nth-child(2) {padding-block:3px}
+#dal-night td:nth-child(2) span {display:none}
+#dal-night .table-book {min-height:40px;display:block;text-align:left;width:100%;color:#fff8ef;font-weight:650;overflow-wrap:anywhere}
+#dal-night .table-book[data-owned=true]::after {
+  content:"";display:inline-block;margin-left:7px;width:9px;height:13px;vertical-align:-1px;
+  background:linear-gradient(90deg,#fff0b7 18%,#ffcf6b 18% 78%,#ca763c 78%);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%)
+}
+#dal-night tr:is(:hover,:focus-within) .table-book {color:var(--star)}
+@container night (max-width:1010px) {
+  #dal-night .shelf-options span {font-size:18px;width:auto;margin:0 4px 0 0}
+  #dal-night .hero .row {max-width:51%;gap:6px}
+  #dal-night .view-switch button {padding:0 8px}
+}
+@container night (max-width:805px) {
+  #dal-night .view-switch {font-size:18px}
+  #dal-night .view-switch button {gap:4px}
+  #dal-night .view-switch svg {width:15px}
+  #dal-night table {font-size:14px}
+  #dal-night th button {font-size:18px;padding-inline:4px}
+  #dal-night td {padding-inline:4px}
+}
+@container night (max-width:700px) {
+  #dal-night .view-switch svg {display:none}
+  #dal-night :is(th,td):nth-child(3) {display:none}
+  #dal-night td:nth-child(2) {padding-block:9px}
+  #dal-night td:nth-child(2) span {display:block;font-size:13px;color:#d2bcdf;margin-top:3px}
+  #dal-night .table-book {min-height:0}
+  #dal-night :is(th,td):is(:nth-child(4),:nth-child(5)) {width:14%}
+  #dal-night :is(th,td):last-child {width:16%}
+  #dal-night :is(th,td):first-child {width:10%}
+}
+@container night (max-width:635px) {
+  #dal-night .hero .row {max-width:none;gap:7px}
+  #dal-night .shelf-options {width:100%;justify-content:center}
+  #dal-night .shelf-options button {width:clamp(33px,11cqw,44px)}
+  #dal-night .hero:has(.shelf-options:not([hidden])) .scene {bottom:123px}
+  #dal-night .view-switch button {min-height:38px;padding:0 10px}
+}
+@container night (max-width:480px) {
+  #dal-night :is(th,td):last-child {display:none}
+  #dal-night :is(th,td):is(:nth-child(4),:nth-child(5)) {width:19%}
+  #dal-night :is(th,td):first-child {width:14%;font-size:12px}
+  #dal-night td {font-size:13px}
+  #dal-night .table-book {font-size:14px}
+  #dal-night #tableScroll {max-height:64dvh}
+  #dal-night th button {font-size:16px;padding-inline:2px}
+}
+@container night (max-width:365px) {
+  #dal-night :is(th,td):nth-child(5) {display:none}
+  #dal-night :is(th,td):nth-child(4) {width:22%}
+  #dal-night .view-switch button {padding:0 7px}
+}
+@container night (max-width:285px) {
+  #dal-night .view-switch button {padding:0 5px;font-size:16px}
+  #dal-night .hero .die {display:none}
+  #dal-night .hero .row {justify-content:space-between;gap:4px}
+}

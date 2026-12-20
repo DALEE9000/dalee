@@ -64,7 +64,16 @@ async function sync() {
   const read = file => JSON.parse(fs.readFileSync(path.join(shelf,file),'utf8'));
   const [oldLists, oldBooks] = read('books-v2.json');
   const old = Array.from({length:64},(_,i)=>read('details/'+i+'.json'));
-  const users = await pages('user_books', 500, 'status_id ' + fields);
+  const users = await pages('user_books', 500, 'status_id last_read_date ' + fields);
+  // Sort before building the snapshot so no personal reading dates need to
+  // ship to browsers. Filtering and paging preserve this same order.
+  const rank = [3, 2, 1, 0];
+  users.sort((a, b) => {
+    const group = (rank[a.status_id] ?? 3) - (rank[b.status_id] ?? 3);
+    if (group || a.status_id !== 3) return group;
+    return (b.last_read_date || '').localeCompare(a.last_read_date || '') ||
+      a.book.title.localeCompare(b.book.title, 'en') || a.book.id - b.book.id;
+  });
   const lists = await pages('lists', 20, `name books_count list_books(order_by:{id:asc}) { ${fields} }`);
   lists.sort((a,b)=>a.name.localeCompare(b.name, 'en'));
   const books = new Map();

@@ -7,6 +7,11 @@ export async function GET(request: Request) {
   const lat = searchParams.get("lat");
   const lon = searchParams.get("lon");
 
+  // Use the visitor's calendar day, even when the server is already on tomorrow.
+  const date = searchParams.get("date") ?? "";
+  const midnight = Date.parse(date + "T00:00:00Z");
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(date) && Math.abs(midnight - Date.now()) < 2 * 86400000
+    ? `&dt=${date}` : "";
   const apiKey = process.env.WEATHER_API_KEY;
 
   // Priority: zip > lat/lon > Vercel geolocation headers > auto:ip
@@ -35,7 +40,7 @@ export async function GET(request: Request) {
         `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${encodeURIComponent(q)}`, options
       ),
       fetch(
-        `https://api.weatherapi.com/v1/astronomy.json?key=${apiKey}&q=${encodeURIComponent(q)}`, options
+        `https://api.weatherapi.com/v1/astronomy.json?key=${apiKey}&q=${encodeURIComponent(q)}${day}`, options
       ),
     ]);
 
@@ -48,9 +53,13 @@ export async function GET(request: Request) {
       responseAstro.json(),
     ]);
 
+    const { sunrise, sunset, moonrise, moonset, moon_phase, moon_illumination } = dataAstro.astronomy.astro;
     return NextResponse.json({
       current: {current: {precip_mm: dataCurrent.current.precip_mm, cloud: dataCurrent.current.cloud}},
-      astronomy: {astronomy: {astro: {sunrise: dataAstro.astronomy.astro.sunrise, sunset: dataAstro.astronomy.astro.sunset}}}
+      astronomy: {astronomy: {astro: {
+        sunrise, sunset, moonrise, moonset, moon_phase, moon_illumination,
+        southern: dataAstro.location?.lat < 0
+      }}}
     });
   } catch (err) {
     console.error(err);

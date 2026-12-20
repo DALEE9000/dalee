@@ -55,13 +55,13 @@ export function makeCatalog(root, books, lists, choose) {
   const cards = find('listCards')
   const sizes = Array(lists.length).fill(0)
   const counts = {all: books.length, s1:0, s2:0, s3:0}
-  const labels = {all:'All books',s2:'Currently Reading',s3:"Books I've Read",s1:'To read'}
+  const labels = {s3:"Books I've Read",s2:'Currently Reading',s1:'To read',all:'All books'}
   for (const book of books) {
     if (book[5]) counts['s' + book[5]]++
     for (const i of book[6]) sizes[i]++
   }
   const entries = lists.map((name,i) => ({name,id:String(i),subject:subjectOf(name),key:normalize(name)}))
-  let selected = 'all'
+  let selected = 's3'
   let subject = subjects[0]
 
   function update(value) {

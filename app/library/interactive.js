@@ -1,5 +1,6 @@
 import { meow, prepareMeow } from './cat'
 import { makeCatalog, showBookCategories, ownershipList } from './catalog'
+import { makeTable, tablePageSize } from './table'
 import { loadDetails, descriptionText } from './details'
 export function mount(root,[lists,books]){
 const $=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)]
@@ -188,9 +189,7 @@ r(j+side*2,y+2,2,1,'#9ec46e')
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const ink=['#593c86','#1b656e','#803949','#d99c59','#414985','#add1c5','#294666','#b45b48','#60304a','#e6cda5','#285e53','#745287','#313b5a','#934e68','#31757d','#946947','#aeaece']
-const picks=[1870249,762332,645201,909597,431062,1663326,90605,1876089,1072126,1876233,1800326,1876246,1876330,1876351,1876355,499359,431193,306900,927008,477855,1351346,31677,1110502,189149,702758,266984,429543,721834,585949,1310907,682315,619321,927740,559534,464882,223701]
-const library=[...picks.map(byId).filter(Boolean),...books.filter(b=>!picks.includes(b[0])).sort((a,b)=>[3,2,0,1][a[5]]-[3,2,0,1][b[5]])]
-let category='all'
+let category='s3'
 const search=$('#search'),rows=all('.cabinet .books'),top=rows[0],veil=$('.veil')
 const rowOptions=all('[data-rows]')
 let rowCount=2
@@ -313,11 +312,8 @@ const w=root.clientWidth,h=row.clientHeight,wide=w>=636,show=wide&&w>=690,cap=wi
 const faceWidth=h*.565
 row.style.setProperty('--face',faceWidth+'px')
 row.classList.toggle('partial',slots<count-1)
-let candidates=items
-let faces=slots<=Math.floor((w*.84)/(faceWidth+9))?candidates:([.21,.72].slice(0,cap).map(p=>candidates[Math.floor(candidates.length*(cap===1?.46:p))]).filter(Boolean))
-if(page===0&&category==='all'&&!search.value&&items.length>4){
-let targets=(which===0?[645201,1800326,90605]:[431193,1351346,266984,306900,90605,1800326]).map(byId).filter(b=>items.includes(b))
-faces=[...new Set([...targets,...faces])].slice(0,cap)}
+const faces=slots<=Math.floor((w*.84)/(faceWidth+9))?items:
+  (which===0?[0,.72]:[.21,.72]).slice(0,cap).map(p=>items[Math.floor(slots*p)])
 let decor=show&&which<2?'<canvas class="ornament '+(which?'globe':'lamp')+'" width="41" height="65" aria-hidden="true"></canvas>':''
 row.innerHTML=(which?'':decor)+items.map((b,i)=>{
 let id=b[0],title=b[1].split(':')[0].trim(),front=faces.includes(b),tone=(i*7+which*5+page*3)%ink.length,light=[3,5,9,16].includes(tone)
@@ -349,25 +345,58 @@ row.addEventListener('focusout',()=>resetHover(row))
 row.addEventListener('click',e=>{let target=e.target.closest('.slot');if(target)inspect(target)})
 }
 let lastFilter,searchTerms
-function render(){
+const table=makeTable(root,lists,labels,inspect,()=>{lastFilter=null;refresh()})
+const cabinet=$('.cabinet'),tools=$('.casefoot'),viewOptions=all('.view-switch button')
+let tableView=false
+const bookSelector=()=>tableView?'.table-book':'.slot'
+function setView(view){
+  tableView=view==='table'
+  root.dataset.layout=tableView?'table':'shelves'
+  for(const b of viewOptions)b.setAttribute('aria-pressed',String(b.dataset.view===root.dataset.layout))
+  $('.shelf-options').hidden=tableView
+  $('#tableScroll').hidden=!tableView
+  if(tableView)cabinet.before(tools)
+  else cabinet.after(tools)
+  $('#closeBook').setAttribute('aria-label',tableView?'Return to table':'Return to shelf')
+  lastFilter=null
+}
+let initialView=new URLSearchParams(location.search).get('view')
+try{initialView??=localStorage.getItem('dal.library.view')}catch{}
+setView(initialView)
+for(const b of viewOptions)b.onclick=()=>{
+  if(root.dataset.layout===b.dataset.view)return
+  const anchor=tableView ? byId(table.firstVisible()) || seen[0] : seen[0]
+  setView(b.dataset.view)
+  try{localStorage.setItem('dal.library.view',root.dataset.layout)}catch{}
+  render(anchor)
+}
+function render(anchor){
 clearTimeout(hover);cancelRoll()
 const q=norm(search.value.trim()),s=category
 const filter=s+'|'+q
 if(filter!==lastFilter){
   if(q&&!searchTerms)searchTerms=new Map(books.map(b=>[b[0],norm(b[1]+' '+b[2])]))
-  results=!q&&s==='all'?library:library.filter(b=>(s==='all'||(s[0]==='s'?b[5]===Number(s.slice(1)):b[6].includes(+s)))&&(!q||searchTerms.get(b[0]).includes(q)))
+  results=!q&&s==='all'?books:books.filter(b=>(s==='all'||(s[0]==='s'?b[5]===Number(s.slice(1)):b[6].includes(+s)))&&(!q||searchTerms.get(b[0]).includes(q)))
+  if(tableView)results=table.order(results)
   lastFilter=filter
 }
-let max=Math.max(1,Math.ceil(results.length/(rowCount*count)))
+const pageSize=tableView?tablePageSize:rowCount*count
+if(anchor)page=Math.floor(results.indexOf(anchor)/pageSize)
+let max=Math.max(1,Math.ceil(results.length/pageSize))
 page=Math.max(0,Math.min(page,max-1))
-const start=page*count*rowCount
-seen=results.slice(start,start+count*rowCount)
-const visible=Math.ceil(seen.length/count)
-const split=visible?Math.ceil(seen.length/visible):0
-rows.forEach((row,i)=>{
-  fill(row,seen.slice(i*split,(i+1)*split),i)
-  if(i)row.previousElementSibling.hidden=row.hidden
-})
+const start=page*pageSize
+seen=results.slice(start,start+pageSize)
+if(tableView){
+  $('#tableScroll').hidden=!seen.length
+  table.fill(seen,start,anchor)
+}else{
+  const visible=Math.ceil(seen.length/count)
+  const split=visible?Math.ceil(seen.length/visible):0
+  rows.forEach((row,i)=>{
+    fill(row,seen.slice(i*split,(i+1)*split),i)
+    if(i)row.previousElementSibling.hidden=row.hidden
+  })
+}
 $('#empty').hidden=!!seen.length
 $('#empty h2').textContent='No matching books'
 $('#shelfNo').value=page+1;$('#pages').textContent=max
@@ -377,20 +406,20 @@ $('.count').textContent=seen.length?fmt(start+1)+'–'+fmt(start+seen.length)+' 
 updateCatalog(category)
 }
 function refresh(){page=0;render()}
-function choose(v){category=v;search.value='';refresh()}
+function choose(v){category=v;search.value='';table.reset();lastFilter=null;refresh()}
 search.oninput=refresh;$('#reset').onclick=()=>choose('all')
 $('#reading').onclick=e=>{let el=$('#sources');el.hidden=!el.hidden;e.currentTarget.setAttribute('aria-expanded',!el.hidden);e.currentTarget.textContent='Reading lists '+(el.hidden?'＋':'−')}
 $('#readingNow').onclick=()=>{$('#reading').click();choose('s2')}
 function turn(p){
 let dir=page<p?1:-1;page=p;render()
 play(240);play(330,80,.04)
-if(!reduce)for(const row of rows)row.animate([{opacity:.6,transform:'translateX('+dir*11+'px)'},{opacity:1,transform:'none'}],{duration:165,easing:'ease-out'})}
+if(!reduce&&!tableView)for(const row of rows)row.animate([{opacity:.6,transform:'translateX('+dir*11+'px)'},{opacity:1,transform:'none'}],{duration:165,easing:'ease-out'})}
 $('#shelfNo').onchange=e=>turn(Math.trunc(+e.target.value||1)-1)
 $('#shelfNo').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
 $('#next').onclick=()=>turn(page+1);$('#prev').onclick=()=>turn(page-1)
 let startX,startY
 $('.cabinet').addEventListener('touchstart',e=>{startX=e.touches[0].clientX;startY=e.touches[0].clientY},{passive:true})
-$('.cabinet').addEventListener('touchend',e=>{if(current)return;let dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6)$(dx<0?'#next':'#prev').click()},{passive:true})
+$('.cabinet').addEventListener('touchend',e=>{if(current||tableView)return;let dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6)$(dx<0?'#next':'#prev').click()},{passive:true})
 const description=$('#description')
 const more=$('#moreDesc')
 function showScrollHint(){
@@ -434,7 +463,7 @@ $('#hc').href='https://hardcover.app/books/'+encodeURIComponent(slug)
 showBookCategories($('#bookCategories'),listIds,lists,value=>{
   close()
   choose(value)
-  const first=$('.slot')
+  const first=$(bookSelector())
   if(first)first.focus({preventScroll:true})
   $('.cabinet').scrollIntoView({block:'nearest'})
 })
@@ -445,7 +474,7 @@ if(!veil.open){
 }
 veil.scrollTop=0
 $('#closeBook').focus({preventScroll:true})
-if(!reduce){
+if(!reduce&&!tableView){
 let box=$('.big').getBoundingClientRect()
 $('.big').animate([{transform:'translate('+(old.x-box.x)+'px,'+(old.y-box.y)+'px) rotateY(78deg) scale(.53)',opacity:.25},{transform:'translate(0,0) rotateY(0deg) scale(1)',opacity:1}],{duration:390,easing:'cubic-bezier(.18,.85,.24,1)'})
 $('.blurb').animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],{duration:245,easing:'ease-out'})
@@ -464,17 +493,17 @@ $('#closeBook').onclick=close
 veil.onclick=e=>{if(e.target===veil)close()}
 root.addEventListener('keydown',e=>{
 if(e.key==='Escape')cancelRoll()
-if(current&&['ArrowRight','ArrowLeft'].includes(e.key)){let a=all('.slot'),i=a.indexOf(returnTo);inspect(a[(i+(e.key==='ArrowRight'?1:-1)+a.length)%a.length])}
+if(current&&['ArrowRight','ArrowLeft'].includes(e.key)){let a=all(bookSelector()),i=a.indexOf(returnTo);inspect(a[(i+(e.key==='ArrowRight'?1:-1)+a.length)%a.length])}
 })
 function cancelRoll(){clearTimeout(roll);roll=0;all('.rolling').forEach(e=>e.classList.remove('rolling'));$('.die').classList.remove('rollingDie')}
 function surprise(){
 cancelRoll();rows.forEach(resetHover)
-let a=all('.slot'),choices=a.filter(e=>+e.dataset.id!==lastPick)
+let a=all(bookSelector()),choices=a.filter(e=>+e.dataset.id!==lastPick)
 if(!choices.length)choices=a
 if(!choices.length)return
 const end=choices[Math.floor(Math.random()*choices.length)]
 lastPick=+end.dataset.id
-if(reduce){inspect(end);return}
+if(reduce||tableView){inspect(end);return}
 $('.die').classList.add('rollingDie')
 loadDetails(lastPick)
 let i=0
@@ -496,6 +525,10 @@ prevWidth=w
 const face=h*.565,wide=w>=636
 let n=Math.max(4,Math.min(19,Math.floor((w*(w>=690?.78:.88)-(wide?2:1)*(face+11))/(w<636?45:46))+(wide?2:1)))
 if(w<355)n=4
+if(tableView){
+  if(!count){count=n;render()}else count=n
+  return
+}
 if(n!==count){const offset=page*count;page=Math.floor(offset/n);count=n;if(current)close();render()}
 for(let row of rows)if(!row.hidden)row.style.setProperty('--face',(row.clientHeight*.565)+'px')
 }

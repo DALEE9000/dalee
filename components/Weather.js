@@ -1,48 +1,79 @@
-const CACHE_KEY = 'weather_cache';
-const CACHE_TTL = 10 * 60 * 1000; // 10 minutes
+"use client"
 
-// Synchronous read — safe to use as a useState lazy initializer
-export function getCachedWeather() {
-  try {
-    const cached = sessionStorage.getItem(CACHE_KEY);
-    if (cached) {
-      const { data, timestamp } = JSON.parse(cached);
-      if (Date.now() - timestamp < CACHE_TTL) {
-        return data;
-      }
-    }
-  } catch {
-    // sessionStorage unavailable (SSR, private browsing restrictions, etc.)
-  }
-  return null;
+import { useEffect, useState } from 'react'
+import { lunarPhase } from './splash/lunar.mjs'
+
+const CACHE_KEY = 'weather_cache'
+const TTL = 10 * 60 * 1000
+let pending
+let memory
+
+function localDay(now) {
+  const pad = n => String(n).padStart(2, '0')
+  return [now.getFullYear(), pad(now.getMonth() + 1), pad(now.getDate())].join('-')
 }
 
-export async function getWeather() {
-  // Return cached data if it's still fresh
-  const cached = getCachedWeather();
-  if (cached) return cached;
-
+async function getWeather(date) {
   try {
-    // Geolocation happens server-side in the route (from Vercel's request
-    // headers), so a single round-trip gets us localized weather
-    const weatherRes = await fetch('/api/weather');
-    if (!weatherRes.ok) {
-      throw new Error(`Weather API error: ${weatherRes.status}`);
-    }
-
-    const weatherData = await weatherRes.json();
-
-    // Cache result for 10 minutes
-    try {
-      sessionStorage.setItem(CACHE_KEY, JSON.stringify({ data: weatherData, timestamp: Date.now() }));
-    } catch {
-      // sessionStorage full or unavailable
-    }
-
-    return weatherData;
-
-  } catch (err) {
-    console.error("getWeather failed:", err);
-    return null;
+    memory ??= JSON.parse(sessionStorage.getItem(CACHE_KEY))
+  } catch { /* Session storage can be blocked. */ }
+  if (memory?.version === 2 && memory.date === date && Date.now() - memory.timestamp < TTL) return memory.data
+  // Reuse the same request if the visitor leaves the splash before it resolves.
+  if (pending?.date !== date) {
+    const request = fetch('/api/weather?date=' + date)
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        if (data && pending?.date === date) {
+          memory = { version: 2, date, data, timestamp: Date.now() }
+          try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(memory)) } catch { /* use memory */ }
+        }
+        return data
+      })
+      .catch(() => null)
+      .finally(() => { if (pending?.date === date) pending = undefined })
+    pending = {date, request}
   }
+  return pending.request
+}
+
+export function useWeather({ refreshConditions = false } = {}) {
+  const [state, setState] = useState({})
+  useEffect(() => {
+    const review = process.env.NEXT_PUBLIC_REVIEW_SKIES === '1' ||
+      ['127.0.0.1','localhost','[::1]'].includes(location.hostname)
+    const params = new URLSearchParams(review ? location.search : '')
+    const sky = params.get('sky')
+    const value = params.get('hour')
+    const hour = value && Number(value) >= 0 && Number(value) < 24 ? Number(value) : null
+    const forced = params.get('moon') || (hour !== null ? 'waxing-gibbous' : null)
+    const preview = forced ? {moon_phase: forced, southern: params.get('hemisphere') === 'south'} : null
+    const simulate = preview || (sky && !sky.startsWith('night'))
+    let active = true, timer, day, due = 0
+    async function refresh() {
+      const now = new Date()
+      const date = localDay(now)
+      if (document.hidden || (date === day && now.getTime() < due)) return
+      day = date
+      clearTimeout(timer)
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+      const next = refreshConditions && !simulate ? now.getTime() + TTL : Infinity
+      due = Math.min(midnight.getTime() + 100, next)
+      timer = setTimeout(refresh, due - now.getTime())
+      if (!simulate && !memory) setState({sky, hour, moon: lunarPhase(null)})
+      const saved = memory?.date === date && memory.version === 2 ? memory.data : null
+      const forecast = simulate ? null : (await getWeather(date)) ?? saved
+      if (!active || date !== day) return
+      const astro = forecast?.astronomy?.astronomy?.astro
+      setState({sky, hour, astro, weather: forecast?.current?.current, moon: lunarPhase(preview || astro)})
+    }
+    const frame = requestAnimationFrame(refresh)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      active = false
+      cancelAnimationFrame(frame)
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [refreshConditions])
+  return state
 }

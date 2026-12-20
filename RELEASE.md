@@ -1,3 +1,15 @@
+# December 20, 2026
+
+## Hourly skies
+
+- The splash follows local sunrise, sunset, moonrise and moonset. Sunlight moves across the mountains and filters through clouds, rain and storms. All five weather conditions vary through the full 24 hours.
+- The original moon artwork shows eight phases on the splash and in the starfield. WeatherAPI provides the phase and illumination. A lunar cycle estimate covers outages.
+
+## Library
+
+- The Library opens on Books I've Read. Dated reads run from newest to oldest, followed by undated books in title order.
+- Switch between shelves and a sortable table. Both views share search, categories, ownership markers and book details. The site remembers your preferred view.
+
 # December 19, 2026
 
 ## Site and splash

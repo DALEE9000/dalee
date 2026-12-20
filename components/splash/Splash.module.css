@@ -4,17 +4,18 @@
   height: 100dvh;
   overflow: clip;
   contain: layout paint;
-  background: #12152d;
+  --moon-size:min(13dvh,15vw);
+  background:linear-gradient(#08091b 0%, #111533 16%, #23204c 32%, #37346e 49%, #4c518e 66%, #806ea4 85%, #ab92b8 100%);
   pointer-events: none;
 }
-.weather, .weather img, .static-layer, .parallax-layer {
+.weather, .weather img, .parallax-layer {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   image-rendering: pixelated;
 }
-.static-layer, .parallax-layer {
+.parallax-layer {
   background-size: 100% 100%;
   min-width: max(100vw, 115dvh);
   z-index: 1;
@@ -92,70 +93,50 @@
 
 
 .splash-button:hover img { content:url(/pixelart/enterbutton/button2.png); }
-/* The storm sky is painted once. Its lighting stays behind the moving
-   silhouettes so that bright breaks stay visible between the ridges. */
-.cloud-bank, .mist {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-  image-rendering: pixelated;
-}
-.cloud-bank { background: #333354; }
-.parallax-container[data-time="day"]:not([data-sky="clear"]) [data-plane="cloud"] {
-  opacity: .62;
-  top: -9%;
-}
-.parallax-container[data-time="day"][data-sky="overcast"] [data-plane="cloud"] {
-  opacity: .42;
-}
-.parallax-container[data-time="day"]:not([data-sky="clear"]) [data-plane="mountains"] {
-  opacity: .84;
-}
-.mist {
-  z-index: 3;
-  background: linear-gradient(180deg, #2a264810 0%, transparent 30%,
-      #24244927 43%,transparent 60%,#c3bcdb30 78%,#24204205 91%,#1d172e38);
-}
-.parallax-container[data-sky="overcast"] .mist {
-  background: linear-gradient(180deg,#10112f33, transparent 23%,#1817333d 44%,
-      transparent 59%,#8a87be32 77%,#35385918 85%,#100c2538 100%);
-}
-.parallax-container[data-time="night"] .mist {
-  background: linear-gradient(#100d25a3,#28243f59 64%,#786f9c30 80%,#1511275c);
-}
-.parallax-container:not([data-sky="clear"]) + .title-animation-div {
-  text-shadow: .035em .05em #1d183eab, 0 3px 12px #2018399e;
-}
-@media(prefers-reduced-motion:no-preference){
-  .mist,.cloud-bank { animation: gather .55s ease-out; }
-}
-@keyframes gather { from {opacity:0} }
-/* Framing */
-.cloud-bank {
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  width: max(100vw, 143dvh);
-  left: 50%;
-  transform: translateX(-50%);
-}
-@media (max-aspect-ratio: 1/1) {
-  .cloud-bank { transform: translateX(-42%) }
-  .parallax-container[data-time="day"]:not([data-sky="clear"]) [data-plane="mountains"] {
-    background-position-x: 58%;
-  }
-}
 
-/* Keep the disc distinct and let its light fade into the sky behind the ridges. */
+/* Layers are composited only while they are visible. The light and the
+   original pixel sprites share the same position in every aspect ratio. */
+.day, .cloud-bank, .mist, .landscape, .skylight, .afterglow, .midnight, .lunar, .moonlight {
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+}
+.cloud-bank {
+  image-rendering:pixelated;
+  background-size:100% 100%;
+  background-repeat:no-repeat;
+  width:max(100vw,143dvh);
+  left:50%;
+  transform:translateX(-50%);
+}
+.day {
+  background:
+    linear-gradient(transparent 5%, rgb(var(--warm-color) / calc(.16 * var(--warmth))) 44%,
+      rgb(var(--warm-color) / calc(.75 * var(--warmth))) 83%),
+    linear-gradient(#265795 0%, #3584bb 20%, #59b9d9 40%, #8ed6e2 57%, #c0e6e2 72%, #f6ebc8 90%);
+}
+.skylight {
+  background:
+    radial-gradient(ellipse 39% 45% at var(--sun-x) var(--sun-y),
+      #fffbd998, #fff3bf4a 31%, #ffefc420 58%, transparent 99%),
+    radial-gradient(ellipse 67% 55% at var(--sun-x) 77%,
+      rgb(var(--warm-color) / calc(.74 * var(--warmth))), transparent 90%);
+}
+.parallax-container:not([data-sky="clear"]) .skylight {
+  background:
+    radial-gradient(ellipse 32% 44% at var(--sun-x) var(--sun-y),
+      rgb(255 241 202 / var(--haze)), #f7dbb83d 44%, transparent 95%),
+    radial-gradient(ellipse 77% 66% at var(--sun-x) 61%, transparent 25%, #100e354f 100%);
+}
 .sun {
   position:absolute;
   z-index:1;
-  left:23%;
-  width:min(24dvh,22vw);
+  left:var(--sun-x);
+  top:var(--sun-y);
+  width:min(var(--sun-size),23vw);
   aspect-ratio:1;
   transform:translate(-50%,-50%);
-  transition:top 60s linear;
 }
 .sun::before {
   content:"";
@@ -166,73 +147,67 @@
     #fff3bbf2 42%, #fff0b583 44%, #ffe7a846 48%,
     #ffde9424 58%, #ffd7830f 72%, #ffd78300 100%);
 }
-[data-time="dusk"] .sun{left:77%}
-.twilight {position:absolute;inset:0;z-index:3;background:linear-gradient(#100c38,#29183344 65%,#170f39)}
-.parallax-container:is([data-time="dawn"],[data-time="dusk"]) + .title-animation-div {
-  text-shadow:.035em .05em #2817459c,0 3px 12px #1c12387a;
+.weather[data-layer="night"] {mix-blend-mode:lighten}
+.weather[data-layer="night"] img {object-fit:cover}
+.afterglow {
+  background:radial-gradient(ellipse 65% 75% at var(--night-x) 79%,
+    rgb(var(--warm-color) / calc(.69 - .54 * var(--depth))), transparent 90%);
 }
-.parallax-container:is([data-time="dawn"],[data-time="dusk"]):not([data-sky="clear"]) [data-plane="cloud"]{
-  opacity:.48;top:-11%
+.midnight {
+  background:linear-gradient(#02041b21, #0a093774 52%,#0c113686);
+  opacity:calc(.12 + .82 * var(--depth));
 }
-.parallax-container:is([data-time="dawn"],[data-time="dusk"]):not([data-sky="clear"]) [data-plane="mountains"]{opacity:.82}
-.parallax-container[data-time="dawn"][data-sky="clear"] [data-plane="cloud"]{opacity:.67}
-.parallax-container[data-time="dawn"][data-sky="clear"] [data-plane="mountains"]{opacity:.88}
-@media(prefers-reduced-motion:no-preference){
-  .sun {animation:sunrise 16s ease-out both}
-  [data-time="dusk"] .sun{animation-name:sunset}
+.parallax-container:not([data-sky="clear"]) .midnight {
+  background:linear-gradient(#08071e9c, #100e44a3 52%, #1214399c);
+  opacity:calc(.6 + .4 * var(--depth));
 }
-@media(prefers-reduced-motion:reduce){.sun{transition:none}}
-@keyframes sunrise {from{translate:0 3dvh}}
-@keyframes sunset {from{translate:0 -3dvh}}
-.parallax-container:is([data-time="dawn"],[data-time="dusk"])[data-sky="clear"] [data-plane="cloud"]{top:-10%}
-@media (max-aspect-ratio:1/1) {
-  .parallax-container:is([data-time="dawn"],[data-time="dusk"])[data-sky="clear"] [data-plane="cloud"]{top:-14%}
-  .parallax-container[data-time="dawn"] .sun{margin-top:-2dvh}
-  .parallax-container[data-time="dusk"] .sun{margin-top:-3dvh}
-}
-
-/* Clear skies */
-.parallax-container[data-time="day"][data-sky="clear"] {
-  background:
-    radial-gradient(ellipse 56% 53% at 77% 80%, #fff9cb 0%, #fff3bf99 20%, #ffefc440 43%, transparent 83%),
-    linear-gradient(#265795 0%, #3584bb 20%, #59b9d9 40%, #8ed6e2 57%, #c0e6e2 72%, #f6ebc8 90%);
-}
-.parallax-container[data-time="day"][data-sky="clear"] + .title-animation-div {
-  text-shadow: .035em .05em #193c7373, 0 3px 12px #20537d50;
-}
-[data-time="day"] .sun {
-  top:80%;
-  left:77%;
-  width:min(38dvh,28vw);
-  animation:none;
-  transition:none;
-}
-.parallax-container[data-time="night"][data-sky="clear"] {
-  --moon-x:68%;
-  --moon-y:55%;
-  --moon-size:min(13dvh,15vw);
+.moonlight {
   background:
     radial-gradient(circle calc(1.85 * var(--moon-size)) at var(--moon-x) var(--moon-y),
       #e5efff30 9%, #c6dbff2b 25%, #b7d2ff16 45%, #95bdff0a 62%, transparent 100%),
-    radial-gradient(ellipse 36% 42% at var(--moon-x) var(--moon-y), #9aaee844 0%, #778be51a 51%, transparent 100%),
-    linear-gradient(#08091b 0%, #111533 16%, #23204c 32%, #37346e 49%, #4c518e 66%, #806ea4 85%, #ab92b8 100%);
+    radial-gradient(ellipse 36% 42% at var(--moon-x) var(--moon-y), #9aaee844 0%, #778be51a 51%, transparent 100%);
 }
-/* Preserve the original animated stars above the new sky. */
-.parallax-container[data-time="night"][data-sky="clear"] .weather {mix-blend-mode:lighten}
-.parallax-container[data-time="night"][data-sky="clear"] .weather img {object-fit:cover}
-/* Frame the 40px moon in its original 580 by 320 sprite with a 1px inset. */
 .moon {
   position:absolute;
-  z-index:1;
   left:var(--moon-x);
   top:var(--moon-y);
   width:var(--moon-size);
   aspect-ratio:1;
   transform:translate(-50%,-50%);
   image-rendering:pixelated;
-  background:url('/scenes/night-moon.webp') 69.52% 56.12% / 1380.95% 761.9% no-repeat;
 }
-@media(max-aspect-ratio:5/4){
-  [data-time="day"] .sun {top:76%;width:min(30vw,33dvh)}
-  .parallax-container[data-time="night"][data-sky="clear"] {--moon-x:79%;--moon-y:49%}
+.parallax-container [data-plane="cloud"] {opacity:var(--cloud-opacity)}
+.parallax-container:not([data-sky="clear"]) [data-plane="cloud"] {top:-9%}
+.parallax-container:not([data-sky="clear"]) [data-plane="mountains"] {opacity:.86}
+.mist {
+  z-index:3;
+  background:linear-gradient(180deg,#2a264810,transparent 30%,#24244927 43%,transparent 60%,#c3bcdb30 78%,#24204205 91%,#1d172e38);
+}
+.parallax-container[data-sky="overcast"] .mist {
+  background:linear-gradient(180deg,#10112f33,transparent 23%,#1817333d 44%,transparent 59%,#8a87be32 77%,#35385918 85%,#100c2538 100%);
+}
+.parallax-container[data-weather="rain"] .mist {
+  background:linear-gradient(#1c204e5c,#20244828 57%,#7f91b431 78%,#0d11344a);
+}
+.parallax-container[data-weather="storm"] .mist {
+  background:linear-gradient(#0c092778,#1513324d 64%,#35355550 79%,#10092366);
+}
+.parallax-container + .title-animation-div {
+  text-shadow:.025em .045em #191437a6,0 2px 10px #1b164b8f;
+}
+@media(max-aspect-ratio:1/1) {
+  .parallax-container:not([data-sky="clear"]) [data-plane="mountains"] {background-position-x:58%}
+  .parallax-container {--moon-size:min(11dvh,16vw)}
+}
+.parallax-container[data-heading="high"] + .title-animation-div {--title-shift:-13dvh}
+.parallax-container[data-heading="middle"] + .title-animation-div {--title-shift:5dvh}
+.parallax-container[data-heading="low"] + .title-animation-div {--title-shift:17dvh}
+.title-animation-div :is(.type-animation,.arrow-cursor) {
+  translate:0 var(--title-shift,0);
+}
+@media (min-aspect-ratio:2/1) {
+  .title-animation-div :is(.type-animation,.arrow-cursor) {font-size:min(7vw,14dvh)}
+  .parallax-container[data-heading="high"] + .title-animation-div {--title-shift:-10dvh}
+  .parallax-container[data-heading="low"] + .title-animation-div {--title-shift:19dvh}
+  .parallax-container[data-heading="middle"] + .title-animation-div {--title-shift:8dvh}
 }
