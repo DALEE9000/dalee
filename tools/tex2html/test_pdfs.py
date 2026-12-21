@@ -54,6 +54,24 @@ class PdfTests(unittest.TestCase):
             build(self.manual, self.root, self.out)
         self.assertEqual(before, {f.name: f.read_bytes() for f in self.out.iterdir()})
 
+    def test_explicit_eps_in_chapter_and_manual(self):
+        self.doc = self.doc.replace(r"\begin{document}", "\\usepackage{graphicx}\n\\begin{document}")
+        self.main.write_text(self.doc % "\\graphicspath{{../ch1/}}\n\\section{Old}")
+        graphic = r"\includegraphics[width=72pt]{diagram(a).eps}"
+        source = self.chapter(1, graphic)
+        (source.parent / "diagram(a).eps").write_text(
+            "%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 72 72\n"
+            "0 0 72 72 rectfill\nshowpage\n%%EOF\n")
+        merged = self.base / "combined.tex"
+        build(self.manual, self.root, self.out, merged)
+        for file in ("full.pdf", "chapter-1.pdf"):
+            self.assertNotIn(".eps", self.text(file))
+            # A solid 1-inch square should contribute about 72² black pixels.
+            image = subprocess.check_output(["pdftoppm", "-singlefile", "-r", "72", "-gray", self.out / file])
+            self.assertGreater(image.count(b"\x00"), 4500)
+        self.assertIn(graphic, source.read_text())
+        self.assertIn(graphic, merged.read_text())
+
     def test_parts_and_legacy(self):
         part = self.root / "pt1/samplepart1.tex"
         part.parent.mkdir()

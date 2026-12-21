@@ -16,6 +16,7 @@ SITE = HERE.parents[1]
 MANUALS = json.loads((HERE / "manuals.json").read_text())
 HEADING = re.compile(r"^[ \t]*\\section\*?\{(.+)\}[ \t]*(?:%.*)?$", re.M)
 END = re.compile(r"^[ \t]*\\end\{document\}", re.M)
+EPS_GRAPHIC = re.compile(r"(\\includegraphics\*?\s*(?:\[[^\]]*\]\s*)?\{[^{}\n]+)\.eps\}")
 
 
 def discover(root, name):
@@ -92,6 +93,11 @@ def assemble(main, chapters, meyer):
 
 def compile_pdf(doc):
     source, key, title = doc
+    # With shell escape off, graphicx can silently print the EPS filename
+    # instead of the figure. Point the temporary TeX at our converted PDF.
+    tex, count = EPS_GRAPHIC.subn(r"\1-eps-converted-to.pdf}", source.read_text())
+    if count:
+        source.write_text(tex)
     # No per-user success hooks or repository-supplied latexmkrc. Never
     # execute a workbook's make-figures.sh or enable TeX shell escapes.
     cmd = ["latexmk", "-norc", "-pdf", "-interaction=nonstopmode", "-halt-on-error",
@@ -123,6 +129,8 @@ def build(manual, repo, out, merged=None):
             raise ValueError("Unexpected symlink in manual sources")
         main = root / manual["doc"]
         docs = assemble(main, discover(root, name), manual.get("preset") == "meyer")
+        # HTML resolves the original graphic paths against the source repo.
+        merged_tex = main.read_bytes() if merged else None
         for eps in root.rglob("*.eps"):
             target = eps.with_name(eps.stem + "-eps-converted-to.pdf")
             subprocess.run(["epstopdf", eps, f"--outfile={target}"], check=True, timeout=60)
@@ -149,7 +157,7 @@ def build(manual, repo, out, merged=None):
                 if re.fullmatch(r"(chapter|part)-\d+\.pdf", p.name) and p.name not in keep:
                     p.unlink()
         if merged:
-            shutil.copyfile(main, merged)
+            merged.write_bytes(merged_tex)
         print(f"{manual['slug']} — {len(docs)} chapters, {index['full']['pages']} pages", flush=True)
 
 
