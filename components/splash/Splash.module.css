@@ -8,6 +8,28 @@
   background:linear-gradient(#08091b 0%, #111533 16%, #23204c 32%, #37346e 49%, #4c518e 66%, #806ea4 85%, #ab92b8 100%);
   pointer-events: none;
 }
+/* Use the original ridgeline without implying a time or weather condition.
+   Only the scenery fades in. The title and Enter button remain available. */
+.parallax-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background:
+    url(/scenes/night-mountains-night.webp) left bottom / max(100vw, 115dvh) 100% no-repeat,
+    linear-gradient(#292850, #56598d 40%, #a99abc 70%, #d6afbf);
+  image-rendering: pixelated;
+  opacity: 0;
+  visibility: hidden;
+}
+.parallax-container[data-pending]::after {
+  opacity: 1;
+  visibility: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .parallax-container::after { transition: opacity 360ms ease-out, visibility 0s 360ms; }
+  .title-animation-div :is(.type-animation,.arrow-cursor) { transition: translate 360ms ease-out; }
+}
 .weather, .weather img, .parallax-layer {
   position: absolute;
   inset: 0;

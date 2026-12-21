@@ -32,8 +32,8 @@ function Landscape({palette, opacity}) {
 }
 
 export default function Parallax() {
-  const {sky, hour, astro, weather, moon} = useWeather({refreshConditions:true});
-  const [clock, setClock] = useState(720);
+  const {ready, sky, hour, astro, weather, moon} = useWeather({refreshConditions:true});
+  const [clock, setClock] = useState(null);
   useEffect(() => {
     let timer;
     function update() {
@@ -50,6 +50,12 @@ export default function Parallax() {
       document.removeEventListener('visibilitychange',update);
     };
   }, []);
+
+  // Static HTML has no visitor clock. Keep the same mountain backdrop
+  // through hydration until we can reveal one complete, time-specific sky.
+  if (clock === null || !ready) {
+    return <div className={styles['parallax-container']} aria-hidden="true" data-pending="true" />;
+  }
 
   const [time,kind='clear'] = /^(dawn|dusk|day|night)(-|$)/.test(sky) ? sky.split('-') : ['day',sky];
   const demo = skies.includes(kind) || hour != null;

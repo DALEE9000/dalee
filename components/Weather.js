@@ -17,10 +17,15 @@ async function getWeather(date) {
   try {
     memory ??= JSON.parse(sessionStorage.getItem(CACHE_KEY))
   } catch { /* Session storage can be blocked. */ }
-  if (memory?.version === 2 && memory.date === date && Date.now() - memory.timestamp < TTL) return memory.data
+  const age = Date.now() - memory?.timestamp
+  if (memory?.version === 2 && memory.date === date && age >= 0 && age < TTL) return memory.data
   // Reuse the same request if the visitor leaves the splash before it resolves.
   if (pending?.date !== date) {
-    const request = fetch('/api/weather?date=' + date)
+    // The server allows 3.5s upstream. Also bound the browser round trip
+    // so an unresponsive connection still gets a local-time sky.
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 4500)
+    const request = fetch('/api/weather?date=' + date, {signal: controller.signal})
       .then(res => res.ok ? res.json() : null)
       .then(data => {
         if (data && pending?.date === date) {
@@ -30,7 +35,10 @@ async function getWeather(date) {
         return data
       })
       .catch(() => null)
-      .finally(() => { if (pending?.date === date) pending = undefined })
+      .finally(() => {
+        clearTimeout(timeout)
+        if (pending?.date === date) pending = undefined
+      })
     pending = {date, request}
   }
   return pending.request
@@ -59,12 +67,12 @@ export function useWeather({ refreshConditions = false } = {}) {
       const next = refreshConditions && !simulate ? now.getTime() + TTL : Infinity
       due = Math.min(midnight.getTime() + 100, next)
       timer = setTimeout(refresh, due - now.getTime())
-      if (!simulate && !memory) setState({sky, hour, moon: lunarPhase(null)})
+      if (!refreshConditions && !simulate && !memory) setState({sky, hour, moon: lunarPhase(null)})
       const saved = memory?.date === date && memory.version === 2 ? memory.data : null
       const forecast = simulate ? null : (await getWeather(date)) ?? saved
       if (!active || date !== day) return
       const astro = forecast?.astronomy?.astronomy?.astro
-      setState({sky, hour, astro, weather: forecast?.current?.current, moon: lunarPhase(preview || astro)})
+      setState({ready: true, sky, hour, astro, weather: forecast?.current?.current, moon: lunarPhase(preview || astro)})
     }
     const frame = requestAnimationFrame(refresh)
     document.addEventListener('visibilitychange', refresh)
