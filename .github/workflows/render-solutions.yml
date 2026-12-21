@@ -64,15 +64,19 @@ jobs:
         if: steps.changes.outputs.needed == 'true'
 
       - name: Build changed manuals
+        id: build
         if: steps.changes.outputs.needed == 'true'
         run: node tools/tex2html/build-all.mjs ${{ inputs.force && '--force' || '' }}
 
-      - name: Commit and push
-        if: steps.changes.outputs.needed == 'true'
+      - name: Publish completed manuals
+        # Keep build failures visible, but publish the other books.
+        if: ${{ !cancelled() && steps.build.outputs.rebuilt != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          REBUILT: ${{ steps.build.outputs.rebuilt }}
         run: |
-          git add public/solutions
+          read -ra books <<< "$REBUILT"
+          git add -- public/solutions/manifest.json "${books[@]/#/public/solutions/}"
           if git diff --cached --quiet; then
             echo "nothing changed"
             exit 0

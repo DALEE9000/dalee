@@ -62,8 +62,14 @@ function current(slug, sha) {
 // Cheap scheduled check before installing Pandoc and TeX Live.
 if (args.includes('--check')) {
   const needed = force || manuals.some(m => {
-    const sha = git(root, 'ls-remote', '--exit-code', 'https://github.com/' + m.repo + '.git', 'HEAD').split(/\s/)[0];
-    return !current(m.slug, sha);
+    try {
+      const sha = git(root, 'ls-remote', '--exit-code', 'https://github.com/' + m.repo + '.git', 'HEAD').split(/\s/)[0];
+      return !current(m.slug, sha);
+    } catch {
+      // Retry inside the per-manual loop so one unavailable repo cannot block the rest.
+      console.error(`${m.slug}: could not check HEAD, retrying during the build`);
+      return true;
+    }
   });
   console.log('needed=' + needed);
   process.exit(0);
@@ -72,7 +78,8 @@ const { buildManual } = await import('./build.mjs');
 fs.mkdirSync(workDir, { recursive: true });
 fs.mkdirSync(outRoot, { recursive: true });
 const saveManifest = () => fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
-let failed = 0, built = 0, unchanged = 0;
+let failed = 0, unchanged = 0;
+const rebuilt = [];
 
 for (const m of manuals) {
   const repoDir = path.join(workDir, m.repo.split('/')[1]);
@@ -110,7 +117,7 @@ for (const m of manuals) {
       preset: m.preset,
     });
     manifest[m.slug] = { sha, tool: toolHash, builtAt: new Date().toISOString(), problems: r.problems, issues: r.errors.length };
-    built++;
+    rebuilt.push(m.slug);
   } catch (e) {
     console.error(`${m.slug}: FAILED: ${e.message.split('\n')[0]}`);
     const stderr = e.stderr?.toString().trim();
@@ -120,5 +127,10 @@ for (const m of manuals) {
   saveManifest();
 }
 
-console.error(`done: ${built} built, ${unchanged} unchanged, ${failed} failed`);
+// A failed HTML build may have already written PDFs or figures. Only stage
+// manuals that finished both renderers and received a new manifest entry.
+if (process.env.GITHUB_OUTPUT) {
+  fs.appendFileSync(process.env.GITHUB_OUTPUT, `rebuilt=${rebuilt.join(' ')}\n`);
+}
+console.error(`done: ${rebuilt.length} built, ${unchanged} unchanged, ${failed} failed`);
 process.exit(failed ? 1 : 0);

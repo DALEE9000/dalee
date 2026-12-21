@@ -19,9 +19,10 @@ main branch as usual. No site edit or hand-written PDF link is needed.
 The website job discovers chapter sources in numeric order and keeps the
 full manual's title and contents page. It rebuilds the combined document
 from those chapters and uses the same combined TeX for the HTML renderer.
-The job verifies the PDFs before replacing any links. Compilation errors
-fail the workflow, leaving the last deployed edition available. After
-correcting the source, push the fix or rerun the job.
+The job publishes a book only after its full PDF, chapter PDFs and HTML
+finish building. If one book fails, its last deployed edition stays online
+and the other completed books still publish. GitHub reports the failure
+and the next run retries the unfinished book.
 
 For a local WSL preview from the website directory, run
 `python3 -B tools/tex2html/pdfs.py`, optionally followed by one or more site
