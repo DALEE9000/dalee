@@ -2,68 +2,68 @@
   "full": {
     "title": "Full Solutions",
     "file": "full.pdf",
-    "version": "2766e985e080b3d4",
-    "pages": 160
+    "version": "96ba0c7f867507b9",
+    "pages": 159
   },
   "chapters": [
     {
       "title": "Chapter 1: Introduction to Probability",
       "file": "chapter-1.pdf",
-      "version": "72c93f8ddb4dc4fd",
+      "version": "15b20924a024236e",
       "pages": 14
     },
     {
       "title": "Chapter 2: Finite Sample Spaces",
       "file": "chapter-2.pdf",
-      "version": "f64b1831bd88595a",
+      "version": "15888deeb095c3a6",
       "pages": 7
     },
     {
       "title": "Chapter 3: Conditional Probability and Independence",
       "file": "chapter-3.pdf",
-      "version": "13ec2e1819b74cd9",
+      "version": "94ae6c9c0ad50872",
       "pages": 22
     },
     {
       "title": "Chapter 4: One-Dimensional Random Variables",
       "file": "chapter-4.pdf",
-      "version": "9fb4018beea9d178",
-      "pages": 20
+      "version": "2bed47e222a92b5c",
+      "pages": 19
     },
     {
       "title": "Chapter 5: Functions of Random Variables",
       "file": "chapter-5.pdf",
-      "version": "113aa6f4b6ae285a",
+      "version": "2f2fb47204b78ed3",
       "pages": 10
     },
     {
       "title": "Chapter 6: Two- and Higher-Dimensional Random Variables",
       "file": "chapter-6.pdf",
-      "version": "a6772cd3d6a13e2c",
+      "version": "21f5db11f421733b",
       "pages": 13
     },
     {
       "title": "Chapter 7: Further Characteristics of Random Variables",
       "file": "chapter-7.pdf",
-      "version": "d8977e7ab1c7efea",
+      "version": "122a8cf8945b9060",
       "pages": 26
     },
     {
       "title": "Chapter 8: The Poisson and Other Discrete Random Variables",
       "file": "chapter-8.pdf",
-      "version": "6e228009dc5acd6d",
+      "version": "27a53ebb4059a892",
       "pages": 12
     },
     {
       "title": "Chapter 9: Some Important Continuous Random Variables",
       "file": "chapter-9.pdf",
-      "version": "125646b8f920f126",
+      "version": "9df68045a17a3efb",
       "pages": 24
     },
     {
       "title": "Chapter 10: The Moment-Generating Function",
       "file": "chapter-10.pdf",
-      "version": "efb5b50266c5bdfc",
+      "version": "f6eb5401eece401f",
       "pages": 10
     }
   ]

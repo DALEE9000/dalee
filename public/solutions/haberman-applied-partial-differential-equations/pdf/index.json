@@ -2,26 +2,26 @@
   "full": {
     "title": "Full Solutions",
     "file": "full.pdf",
-    "version": "50e4f977fdaaed8c",
-    "pages": 146
+    "version": "3da6afc91b37f64f",
+    "pages": 147
   },
   "chapters": [
     {
       "title": "Chapter 1: Heat Equation",
       "file": "chapter-1.pdf",
-      "version": "ef61a428e3702df0",
+      "version": "ae88b42730a08cc1",
       "pages": 43
     },
     {
       "title": "Chapter 2: Method of Separation of Variables",
       "file": "chapter-2.pdf",
-      "version": "c7c454f52e6fdfb4",
-      "pages": 67
+      "version": "169e1b95db25c78e",
+      "pages": 68
     },
     {
       "title": "Chapter 3: Fourier Series",
       "file": "chapter-3.pdf",
-      "version": "f744fe3b97b460ba",
+      "version": "69eac67a3f6b87fd",
       "pages": 40
     }
   ]

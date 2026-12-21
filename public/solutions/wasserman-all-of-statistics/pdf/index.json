@@ -2,56 +2,56 @@
   "full": {
     "title": "Full Solutions",
     "file": "full.pdf",
-    "version": "eeb5034d8cd35a8e",
-    "pages": 102
+    "version": "60d26b0b9026eee6",
+    "pages": 101
   },
   "chapters": [
     {
       "title": "Chapter 1: Probability",
       "file": "chapter-1.pdf",
-      "version": "3379f0f56335ad2f",
+      "version": "ecf3c36af78a7a39",
       "pages": 22
     },
     {
       "title": "Chapter 2: Random Variables",
       "file": "chapter-2.pdf",
-      "version": "5390c322a0797cca",
-      "pages": 19
+      "version": "123e50db34db3798",
+      "pages": 18
     },
     {
       "title": "Chapter 3: Expectation",
       "file": "chapter-3.pdf",
-      "version": "62225d26e310581c",
+      "version": "80b9c2ac8d5afdc3",
       "pages": 26
     },
     {
       "title": "Chapter 4: Inequalities",
       "file": "chapter-4.pdf",
-      "version": "445776576f7ce452",
+      "version": "6dbf96c80e8217c2",
       "pages": 7
     },
     {
       "title": "Chapter 5: Convergence of Random Variables",
       "file": "chapter-5.pdf",
-      "version": "fc51581662c696f9",
+      "version": "03c4ae6556882ca8",
       "pages": 12
     },
     {
       "title": "Chapter 6: Models, Statistical Inference and Learning",
       "file": "chapter-6.pdf",
-      "version": "d6c7463ddcc1ddf6",
+      "version": "05e0f39c1375fc15",
       "pages": 4
     },
     {
       "title": "Chapter 7: Estimating the CDF and Statistical Functionals",
       "file": "chapter-7.pdf",
-      "version": "0175d400f35f6f89",
+      "version": "8efaca34c472efe2",
       "pages": 10
     },
     {
       "title": "Chapter 8: The Bootstrap",
       "file": "chapter-8.pdf",
-      "version": "de845251826534c3",
+      "version": "f3ae3e4f6ec65e4a",
       "pages": 8
     }
   ]
