@@ -55,6 +55,8 @@
 /* Found in SplashScreen.jsx and TitleAnimation.jsx */
 
 .title-animation-div {
+  /* Let the satellite receive clicks through the full-screen title layer. */
+  pointer-events: none;
   width: 100vw;
   height: 100dvh;
   display: grid;
@@ -93,6 +95,7 @@
 
 .splash-button {
   all: unset;
+  pointer-events: auto;
   width: 200px;
   height: 100px;
   cursor: pointer;
@@ -224,6 +227,11 @@
 .parallax-container[data-heading="high"] + .title-animation-div {--title-shift:-13dvh}
 .parallax-container[data-heading="middle"] + .title-animation-div {--title-shift:5dvh}
 .parallax-container[data-heading="low"] + .title-animation-div {--title-shift:17dvh}
+/* Leave room for the satellite above the highest title on short screens
+   that still use the full-size Enter button. */
+@media (min-width: 801px) and (max-height: 800px) {
+  .parallax-container[data-time="night"][data-heading="high"] + .title-animation-div {--title-shift:-10dvh}
+}
 .title-animation-div :is(.type-animation,.arrow-cursor) {
   translate:0 var(--title-shift,0);
 }

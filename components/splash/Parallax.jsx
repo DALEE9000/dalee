@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useWeather } from '@/components/Weather';
 import PixelMoon from './PixelMoon';
+import SkyVisitors from './SkyVisitors';
 import styles from './Splash.module.css';
 import { solarPhase, weatherKind } from './solar.mjs';
 
@@ -82,7 +83,7 @@ export default function Parallax() {
     '--haze':clear ? .94 : heavy ? .35 : .57
   };
   return (
-    <div className={styles['parallax-container']} aria-hidden="true" data-sky={state}
+    <div className={styles['parallax-container']} aria-hidden={phase !== 'night'} data-sky={state}
       data-weather={condition} data-heading={heading} data-time={phase} data-minute={now} style={skyStyle}>
       {glow < 1 && <>
         <Layer name="night" z={0}/>
@@ -94,7 +95,7 @@ export default function Parallax() {
         style={{...asset(twilight+'-'+state),opacity:glow}}/>}
       {daylight > 0 && <div className={clear ? styles.day : styles['cloud-bank']}
         style={{...(clear ? {} : asset(state)),opacity:daylight}}/>}
-      {moon && moonOpacity > 0 && <div className={styles.lunar} style={{opacity:moonOpacity}}>
+      {moon && moonOpacity > 0 && <div className={styles.lunar} aria-hidden="true" style={{opacity:moonOpacity}}>
         <div className={styles.moonlight} style={{opacity:moon.fraction}}/>
         <PixelMoon moon={moon} className={styles.moon}/>
       </div>}
@@ -107,6 +108,7 @@ export default function Parallax() {
         <Landscape palette="sunset" opacity={glow*(1-daylight)}/>
         <Landscape palette="clouds" opacity={daylight}/>
       </>}
+      <SkyVisitors phase={phase} east={east}/>
       {!clear && <div className={styles.mist}/>}
       {rain && <Layer name={heavy?'storm':'rain'} z={4}/>}
     </div>

@@ -1,0 +1,123 @@
+/* Above the distant clouds, behind the mist and precipitation. */
+.orbit, .drift {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  transition: top 1s ease;
+}
+.satellite, .balloon {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+/* Constant ground speed, with a separate curved vertical trajectory.
+   Starting partway into the pass makes it visible on a short visit. */
+.orbit {
+  --arc: 9dvh;
+  top: 2.2dvh;
+  left: 0;
+  width: min(12dvh, 17vw, 144px);
+  transform: translateX(15vw);
+}
+[data-heading="middle"] .orbit {
+  top: .65dvh;
+  width: min(7.8dvh, 15vw, 110px);
+}
+[data-heading="high"] .orbit {
+  --arc: 1.3dvh;
+  top: .65dvh;
+  width: min(7.8dvh, 15vw, 120px);
+}
+.glint { opacity: 0; }
+.mission {
+  display: block;
+  position: relative;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+/* The hit area follows both axes of the orbit, including on small screens. */
+.mission::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  min-width: 44px;
+  min-height: 44px;
+}
+.mission:focus-visible {
+  outline: 2px solid #ffdc72;
+  outline-offset: 3px;
+}
+@keyframes pass {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100vw); }
+}
+@keyframes arc {
+  0% { transform: translateY(var(--arc)); animation-timing-function: cubic-bezier(.33,.67,.67,1); }
+  50% { transform: translateY(0); animation-timing-function: cubic-bezier(.33,0,.67,.33); }
+  100% { transform: translateY(var(--arc)); }
+}
+@keyframes blink {
+  0%, 15% { opacity: 1; }
+  16%, 100% { opacity: .32; }
+}
+@keyframes gleam {
+  0%, 87%, 100% { opacity: 0; }
+  92% { opacity: 1; }
+}
+
+/* The balloon rides the wind across the side of the sky away from the sun.
+   Give the radiosonde its own pendulum motion around the balloon's neck. */
+.drift {
+  top: 1.75dvh;
+  left: 50%;
+  width: min(5.7dvh, 10vw, 68px);
+  transform: translateX(calc(-50% - 30vw));
+}
+.drift[data-east="true"] { transform: translateX(calc(-50% + 30vw)); }
+[data-heading="high"] .drift { top: 26dvh; }
+.tether { transform-origin: 50% 52%; }
+@keyframes breeze {
+  0%, 100% { transform: translate(-8vw, 1dvh); }
+  27% { transform: translate(-1vw, 4.5dvh); }
+  54% { transform: translate(8vw, .5dvh); }
+  78% { transform: translate(2vw, 3.5dvh); }
+}
+@keyframes float {
+  from { translate: 0 -.65dvh; }
+  to { translate: 0 .65dvh; }
+}
+@keyframes swing {
+  from { transform: rotate(-7deg); }
+  to { transform: rotate(7deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit { animation: pass 22s linear -4.6s infinite; }
+  .mission { animation: arc 22s linear -4.6s infinite; }
+  /* Give a pointer time to click. Tab focus also brings an offscreen
+     satellite back into view, even between passes. */
+  @media (hover: hover) {
+    .orbit:hover, .mission:hover { animation-play-state: paused; }
+  }
+  .orbit:active, .mission:active { animation-play-state: paused; }
+  .orbit:has(:focus-visible), .mission:focus-visible { animation: none; }
+  .beacon { animation: blink 2.4s steps(1) infinite; }
+  .glint { animation: gleam 6s steps(4) -4.2s infinite; }
+  /* At solar noon drift out past one edge, wrap offscreen, then return
+     from the other side instead of jumping across the sun. */
+  .drift { transition: top 1s ease, transform 45s linear(0, -.67 50%, 1.67 50%, 1); }
+  .balloon { animation: breeze 27s ease-in-out -5s infinite, float 2.7s ease-in-out infinite alternate; }
+  .tether { animation: swing 2.1s ease-in-out infinite alternate; }
+}
+@media (max-aspect-ratio: 3/4) {
+  [data-heading="high"] .orbit { --arc: 4dvh; top: 1.6dvh; }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .orbit { --arc: 4dvh; }
+  .drift { top: 1dvh; width: 4.6dvh; }
+  [data-heading="high"] .orbit { --arc: .8dvh; width: 5.8dvh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit, .drift { transition: none; }
+  .orbit { top: 6dvh; }
+}
