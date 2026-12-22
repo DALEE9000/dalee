@@ -347,6 +347,16 @@
   .twinkle-ring::before { animation: none; transform:translate(-50%,-50%); will-change:auto; }
 }
 
+/* Leave a clear sightline across the water before the first research panel. */
+#research {
+  --coast-gap: clamp(36px, 5vw, 90px);
+  row-gap: var(--coast-gap);
+  grid-template-rows: max(1px, calc(41svh - var(--coast-gap))) auto;
+}
+#research .twinkle-box {
+  background-color: rgb(5 5 19 / 86%);
+}
+
 /* Long proofs should not create rotating textures tens of thousands of pixels tall. */
 @container (height > 1250px) {
   .twinkle-ring::before {

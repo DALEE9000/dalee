@@ -1,0 +1,22 @@
+.coast {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  image-rendering: pixelated;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 820ms ease-in-out, visibility 0s 820ms;
+}
+.coast[data-visible] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 950ms ease-in-out;
+}
+/* Local art review only. Keep navigation available to leave the preview. */
+.coast[data-preview] ~ main, .coast[data-preview] ~ footer { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .coast, .coast[data-visible] { transition: none; }
+}
