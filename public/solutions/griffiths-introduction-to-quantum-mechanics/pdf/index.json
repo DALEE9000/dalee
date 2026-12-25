@@ -2,21 +2,21 @@
   "full": {
     "title": "Full Solutions",
     "file": "full.pdf",
-    "version": "c8648812f028466e",
-    "pages": 62
+    "version": "f02e0772c7adeb39",
+    "pages": 65
   },
   "chapters": [
     {
       "title": "Chapter 1: The Wave Function",
       "file": "chapter-1.pdf",
-      "version": "9ae1c8d284baa0e8",
+      "version": "f84282ae68d5a6b4",
       "pages": 26
     },
     {
       "title": "Chapter 2: Time-Independent Schrödinger Equation",
       "file": "chapter-2.pdf",
-      "version": "5e9bcc17c6eef462",
-      "pages": 38
+      "version": "13af7cd4dabe2152",
+      "pages": 40
     }
   ]
 }
