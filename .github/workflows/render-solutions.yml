@@ -56,7 +56,8 @@ jobs:
         # the Ubuntu mirror. apt still checks versions and downloads only what
         # is missing, so a lost cache just means one slow run. Bump v1 to
         # start a fresh cache after changing the package list below.
-        uses: actions/cache@v4
+        id: texcache
+        uses: actions/cache/restore@v4
         with:
           path: ~/apt-archives
           key: tex-debs-v1-${{ runner.os }}-${{ runner.arch }}
@@ -80,6 +81,14 @@ jobs:
           curl -fsSL -o /tmp/pandoc.deb https://github.com/jgm/pandoc/releases/download/3.12.1/pandoc-3.12.1-1-amd64.deb
           sudo dpkg -i /tmp/pandoc.deb
           pandoc --version | head -1
+
+      - name: Save downloaded TeX Live packages
+        # saved here, not at the end of the job, so a later failure cannot lose it
+        if: steps.changes.outputs.needed == 'true' && steps.texcache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/apt-archives
+          key: tex-debs-v1-${{ runner.os }}-${{ runner.arch }}
 
       - run: npm ci --no-audit --no-fund
         if: steps.changes.outputs.needed == 'true'
@@ -106,4 +115,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "solutions: re-render changed manuals"
           gh auth setup-git
+          # main may have moved while the manuals were building
+          git pull --rebase origin main
           git push
