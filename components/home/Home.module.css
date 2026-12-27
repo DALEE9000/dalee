@@ -56,8 +56,7 @@
    runs entirely on the compositor. */
 .twinkle-ring {
   /* Only meaningful inside a .twinkle-box (which provides position:relative).
-     DivAnimation renders the ring unconditionally, so hide it everywhere else
-     — e.g. the About portrait wrapper, where it would anchor to the page. */
+     DivAnimation renders the ring unconditionally, so hide it elsewhere. */
   display: none;
   position: absolute;
   inset: -0.1rem;
@@ -158,14 +157,22 @@
   margin: 0.4em 0;
 }
 
+#about {
+  grid-template-columns: minmax(0, min(84vw, 68rem));
+  justify-content: center;
+  grid-template-rows: auto;
+  gap: 0;
+}
+
 .portrait {
-  margin-inline: auto;
   box-sizing: border-box;
-  width: min(310px, 100%);
+  width: clamp(90px, 15vw, 188px);
+  flex-shrink: 0;
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: 50%;
-  border: 5px solid white;
+  border: 4px solid #e8fff5;
+  box-shadow: 0 0 20px #66ffcd66;
 }
 
 /* Frame the face and the skyline in the circle while retaining the full photo. */
@@ -195,6 +202,36 @@
   grid-row: 4 / 5;
   margin: 0;
   width: 100%;
+}
+
+.about-heading {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 44px);
+  margin-top: max(-6vw, -72px);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+#about .about-box2 {
+  box-sizing: border-box;
+  grid-column: 1;
+  grid-row: 1;
+  /* One unobstructed view of the underground station, including the footer. */
+  margin: 82svh 0 max(0px, 100lvh - 4.5rem);
+  padding: 0 clamp(24px, 5vw, 64px) 2rem;
+  width: 100%;
+  background-color: rgb(4 15 30 / 91%);
+  box-shadow: 0 0 28px #53f7cc66;
+}
+
+#about .twinkle-ring::before {
+  background: linear-gradient(0deg, #f1fffd 24%, #4ea9a3 39%, #142b55 54%, #168574 72%, #b4ffd5);
+}
+
+#about .aboutme-animation {
+  margin-top: min(4.8vw, 60px);
+  font-size: clamp(30px, 6vw, 80px);
 }
 
 .writing-box1 {
@@ -278,7 +315,6 @@
     background: linear-gradient(140deg, #e2d8ff36, transparent 36% 65%, #21144626);
   }
 
-  #about,
   #writing,
   #research,
   #mathematics,
@@ -328,6 +364,11 @@
     font-size: 5vw;
     line-height: 1.35;
   }
+
+  #about { grid-template-columns: 90vw; }
+  #about .about-box2 { padding-inline: 5vw; }
+  #about .aboutme-animation { font-size: 10vw; }
+  .portrait { width: 25vw; border-width: 3px; }
 
   .link-props {
     text-underline-offset: .18em;

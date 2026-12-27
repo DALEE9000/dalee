@@ -89,7 +89,10 @@ footer p + p { margin-top: .5rem; }
 @media (orientation: portrait) {
   .night-viewport { position: fixed; }
 }
-.page-shell:has(footer[hidden]) { min-height: max(100lvh, 75vw); }
+.page-shell:has(footer[hidden]),
+.page-shell:has(> [data-viewing]):not(:has([data-page])) {
+  min-height: max(100lvh, 75vw);
+}
 .splash-exit-wrapper { height:100dvh; overflow:clip; transition:opacity 230ms; }
 .splash-exit-wrapper[data-exiting="true"] { opacity:0; }
 .lit-link { transition: text-shadow .16s; }

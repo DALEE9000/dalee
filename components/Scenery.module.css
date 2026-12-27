@@ -1,0 +1,51 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: clip;
+}
+.scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 820ms ease-in-out, visibility 0s 820ms;
+}
+/* Let the bottom of the document push the skyline up, revealing the
+   station in one continuous scene without a scroll listener. */
+.scene[data-scene="city"] {
+  display: block;
+  position: sticky;
+  bottom: auto;
+  height: 180lvh;
+}
+/* The tunnel fades out below the ties. On shorter screens, let it scroll
+   a little further so the footer text clears the track bed. */
+.layer[data-page="city"]:not(:has([data-preview])) {
+  bottom: clamp(0px, 4.5rem + max(0.75rem, env(safe-area-inset-bottom)) - 7lvh, 18lvh);
+}
+.layer[data-page="city"] ~ footer {
+  --footer-gap: 1rem;
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #020916 var(--footer-gap));
+  text-shadow: 0 1px 3px #000;
+}
+.scene[data-visible] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 950ms ease-in-out;
+}
+/* Local art review only. Keep navigation available to leave the preview. */
+.layer:has([data-preview]) ~ main, .layer:has([data-preview]) ~ footer { display: none; }
+.layer[data-page="city"]:has([data-preview]),
+.layer[data-page="city"]:has(~ [data-viewing]) {
+  position: relative;
+  bottom: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene, .scene[data-visible] { transition: none; }
+}

@@ -207,7 +207,7 @@ export function sky(w, h) {
     opening.globalAlpha = 1
   }
 
-  let bands, fair, front, lastMinute, lastMoon
+  let bands, fair, front, lighting
   function relight(light) {
     const { east, night, daylight, twilight, warmth, nightDepth, nightX, sunU, sunV, moonU, moonV } = light
     const sx = round(sunU * w),
@@ -239,12 +239,11 @@ export function sky(w, h) {
     gradient(gloom, 0, h, ramp(stormSky))
     fair = paintFair(light)
     front = paintFront(light)
-    lastMinute = light.minute
-    lastMoon = light.moon.fraction
+    lighting = light.revision ?? light.minute
   }
 
   return function draw(g, t, { cover, rain, wind, light }) {
-    if (lastMinute !== light.minute || lastMoon !== light.moon.fraction) relight(light)
+    if (lighting !== (light.revision ?? light.minute)) relight(light)
     g.drawImage(base.canvas, 0, 0)
     for (const [x, y, phase] of stars) {
       if (light.moonshine && Math.hypot(x - w * light.moonU, y - h * light.moonV) < radius + 2) continue

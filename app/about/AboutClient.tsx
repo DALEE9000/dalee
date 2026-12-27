@@ -8,7 +8,7 @@ import portrait from '@/public/scenes/portrait.webp';
 import { AboutMeAnimation } from '@/components/TextAnimations';
 import styles from "@/components/home/Home.module.css";
 import { StargazerContext } from '@/components/Context';
-import { DivAnimation, AboutMeParagraph, AboutMeList } from '@/components/BoxAnimations';
+import { AboutMeParagraph, AboutMeList } from '@/components/BoxAnimations';
 import { LightUpText } from '@/components/BoxAnimations';
 import Stargazer from '@/components/Stargazer';
 
@@ -16,7 +16,6 @@ export default function AboutClient() {
 
   const context = useContext(StargazerContext);
 
-  const box1 = clsx(styles['about-box1']);
   const box2 = clsx(styles['twinkle-box'], styles['about-box2']);
 
   const formerWork = [
@@ -33,21 +32,16 @@ export default function AboutClient() {
       <section id={styles['about']}>
 
           {!context.stargazer && (
-            <DivAnimation props={box1}>
-              <div className={styles.portrait}>
-                <Image unoptimized src={portrait} alt="David A. Lee" />
-              </div>
-            </DivAnimation>
-          )}
-
-          {!context.stargazer && (
             <div
               className={box2}
             >
-              {/* This twinkle-box isn't a DivAnimation, so it needs its
-                  spinning border rendered explicitly */}
               <span className={styles['twinkle-ring']} aria-hidden="true" />
-              <AboutMeAnimation />
+              <div className={styles['about-heading']}>
+                <div className={styles.portrait}>
+                  <Image unoptimized loading="eager" src={portrait} alt="David A. Lee" />
+                </div>
+                <AboutMeAnimation />
+              </div>
 
               <AboutMeParagraph props={styles['about-text']}>
                 {aboutParagraphs[0]}

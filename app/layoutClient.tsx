@@ -4,7 +4,8 @@ import { useContext } from 'react';
 import { usePathname } from 'next/navigation';
 import SplashScreen from '@/components/splash/SplashScreen';
 import AnimatedBackground from '@/components/AnimatedBackground';
-import ResearchCoast from '@/components/coast/ResearchCoast';
+import Scenery from '@/components/Scenery';
+import SceneryToggle from '@/components/SceneryToggle';
 import { useWeather } from '@/components/Weather';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -20,12 +21,13 @@ export default function LayoutClient({children}: {children: React.ReactNode}) {
   );
 }
 
-function Background({research}: {research: boolean}) {
+function Background({path}: {path: string}) {
   const forecast = useWeather();
+  const scene = path === '/about' ? 'city' : path === '/research' ? 'coast' : null;
   return (
     <>
       <div className="night-viewport"><AnimatedBackground forecast={forecast} /></div>
-      <ResearchCoast active={research} forecast={forecast} />
+      <Scenery scene={scene} forecast={forecast} />
     </>
   );
 }
@@ -38,7 +40,8 @@ function Content({children}: {children: React.ReactNode}) {
   }
   return (
     <div className="page-shell">
-      <Background research={path === '/research'} />
+      <Background path={path} />
+      <SceneryToggle key={path} />
       <Navbar />
       <main>{children}</main>
       <Footer />
