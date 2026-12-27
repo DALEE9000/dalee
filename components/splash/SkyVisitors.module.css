@@ -3,7 +3,6 @@
   position: absolute;
   z-index: 2;
   pointer-events: none;
-  transition: top 1s ease;
 }
 .satellite, .balloon {
   display: block;
@@ -16,18 +15,15 @@
 .orbit {
   --arc: 9dvh;
   top: 2.2dvh;
+  transition: top 1s ease;
   left: 0;
   width: min(12dvh, 17vw, 144px);
   transform: translateX(15vw);
 }
-[data-heading="middle"] .orbit {
+/* Keep the satellite above the moon when it reaches its highest point. */
+[data-high-moon] .orbit {
   top: .65dvh;
   width: min(7.8dvh, 15vw, 110px);
-}
-[data-heading="high"] .orbit {
-  --arc: 1.3dvh;
-  top: .65dvh;
-  width: min(7.8dvh, 15vw, 120px);
 }
 .glint { opacity: 0; }
 .mission {
@@ -75,7 +71,6 @@
   transform: translateX(calc(-50% - 30vw));
 }
 .drift[data-east="true"] { transform: translateX(calc(-50% + 30vw)); }
-[data-heading="high"] .drift { top: 26dvh; }
 .tether { transform-origin: 50% 52%; }
 @keyframes breeze {
   0%, 100% { transform: translate(-8vw, 1dvh); }
@@ -105,17 +100,13 @@
   .glint { animation: gleam 6s steps(4) -4.2s infinite; }
   /* At solar noon drift out past one edge, wrap offscreen, then return
      from the other side instead of jumping across the sun. */
-  .drift { transition: top 1s ease, transform 45s linear(0, -.67 50%, 1.67 50%, 1); }
+  .drift { transition: transform 45s linear(0, -.67 50%, 1.67 50%, 1); }
   .balloon { animation: breeze 27s ease-in-out -5s infinite, float 2.7s ease-in-out infinite alternate; }
   .tether { animation: swing 2.1s ease-in-out infinite alternate; }
-}
-@media (max-aspect-ratio: 3/4) {
-  [data-heading="high"] .orbit { --arc: 4dvh; top: 1.6dvh; }
 }
 @media (max-height: 600px) and (orientation: landscape) {
   .orbit { --arc: 4dvh; }
   .drift { top: 1dvh; width: 4.6dvh; }
-  [data-heading="high"] .orbit { --arc: .8dvh; width: 5.8dvh; }
 }
 @media (prefers-reduced-motion: reduce) {
   .orbit, .drift { transition: none; }

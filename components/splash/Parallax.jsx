@@ -70,10 +70,6 @@ export default function Parallax() {
   const state = clear ? 'clear' : heavy ? 'overcast' : 'cloudy';
   const twilight = east ? 'dawn' : 'dusk';
   const moonOpacity = moonLight * (clear ? 1 : heavy ? .21 : .66);
-  // Keep both lines of the original composition clear. Move just the
-  // lettering when a disc crosses the title band, leaving Enter fixed.
-  const discY = clear && sunlight > 0 ? scene.sunY : moonOpacity > .1 ? scene.moonY : 100;
-  const heading = discY < 16 ? 'middle' : discY < 30 ? 'low' : discY < 46 ? 'high' : 'normal';
   const skyStyle = {
     '--sun-x': scene.sunX+'%', '--sun-y': scene.sunY+'%', '--sun-size':scene.sunSize+'dvh',
     '--moon-x': scene.moonX+'%', '--moon-y': scene.moonY+'%',
@@ -84,7 +80,8 @@ export default function Parallax() {
   };
   return (
     <div className={styles['parallax-container']} aria-hidden={phase !== 'night'} data-sky={state}
-      data-weather={condition} data-heading={heading} data-time={phase} data-minute={now} style={skyStyle}>
+      data-weather={condition} data-time={phase} data-minute={now} style={skyStyle}
+      data-high-moon={moonOpacity > .1 && scene.moonY < 16 ? true : undefined}>
       {glow < 1 && <>
         <Layer name="night" z={0}/>
         <div className={styles.afterglow}/>

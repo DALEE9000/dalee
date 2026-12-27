@@ -78,7 +78,7 @@ footer {
 footer p { margin: 0; }
 footer p + p { margin-top: .5rem; }
 
-/* Keep the sky at its natural aspect ratio without scrolling past the motto. */
+/* The starfield follows the page without adding height below the footer. */
 .night-viewport {
   pointer-events: none;
   position: absolute;
@@ -86,18 +86,7 @@ footer p + p { margin-top: .5rem; }
   overflow: clip;
   z-index: -1;
 }
-.page-shell:has(footer[hidden]) { min-height: max(100svh, 75vw); }
-.night-scene { position: relative; }
-.night-scene img { display: block; width: 100%; height: auto; }
-.night-scene > span { position:absolute; overflow:hidden; }
-@keyframes twinkleFrames { to { transform:translateY(-100%); } }
-@media (prefers-reduced-motion: no-preference) {
-  .night-scene > span > i {
-    display:block;
-    background: url('/scenes/twinkle.webp') no-repeat;
-    animation: twinkleFrames 1.5s steps(15,end) infinite;
-  }
-}
+.page-shell:has(footer[hidden]) { min-height: max(100dvh, 75vw); }
 .splash-exit-wrapper { height:100dvh; overflow:clip; transition:opacity 230ms; }
 .splash-exit-wrapper[data-exiting="true"] { opacity:0; }
 .lit-link { transition: text-shadow .16s; }

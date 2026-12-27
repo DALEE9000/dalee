@@ -333,13 +333,17 @@
     text-underline-offset: .18em;
     text-decoration-thickness: 1px;
   }
+}
 
+/* Keep Stargazer's introduction inside the screen after a phone rotates. */
+@media (max-width: 800px), (pointer: coarse) {
   .stargazer-box {
-    font-size: 6vw;
-    width: 70vw;
-    height: calc(100vw + 10vw);
-    border: 2vw solid #606697;
-    padding: 0 5vw;
+    font-size: min(6vw, 4.6dvh, 1.5rem);
+    width: min(70vw, 24rem);
+    height: min(110vw, 76dvh, 28rem);
+    border-width: min(2vw, 8px);
+    padding: 0 min(5vw, 1.5rem);
+    transition: opacity 0.4s ease;
   }
 }
 

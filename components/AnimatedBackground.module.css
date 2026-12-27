@@ -1,45 +1,88 @@
-/* CSS-only twinkling starfield shown while the sprite sheet downloads and
-   decodes. Pure gradients — zero network cost, paints on first frame.
-   Three tile sizes so the repetition isn't obvious. */
+/* A wide chart scrolls up to the ridgeline, then stays behind the page. */
+.scene {
+  position: sticky;
+  height: max(100dvh, 75vw);
+  top: min(0px, 100dvh - 75vw);
+  overflow: clip;
+  background-color: #0c031e;
+}
 
-.star-placeholder {
+/* Keep the moon and the twinkling sprites in the original 1920 × 1440
+   coordinate system, including when the viewport trims the left edge. */
+.horizon, .sky {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  /* Same box the canvas will occupy (width / 1.33) */
-  aspect-ratio: 1.33;
-  pointer-events: none;
-  background-image:
-    radial-gradient(1px 1px at 25px 35px, #fff, transparent),
-    radial-gradient(1px 1px at 160px 90px, rgba(255, 255, 255, 0.8), transparent),
-    radial-gradient(2px 2px at 85px 170px, rgba(255, 255, 255, 0.9), transparent),
-    radial-gradient(1px 1px at 210px 230px, rgba(255, 255, 255, 0.7), transparent),
-    radial-gradient(1.5px 1.5px at 320px 60px, #fff, transparent),
-    radial-gradient(1px 1px at 60px 300px, rgba(255, 255, 255, 0.6), transparent),
-    radial-gradient(2px 2px at 380px 190px, rgba(255, 255, 255, 0.85), transparent),
-    radial-gradient(1px 1px at 270px 340px, #fff, transparent);
-  background-size:
-    290px 290px,
-    290px 290px,
-    430px 430px,
-    430px 430px,
-    610px 610px,
-    610px 610px,
-    530px 530px,
-    530px 530px;
-  background-repeat: repeat;
-  /* Gentle twinkle — animates opacity only, so it stays on the compositor */
-  animation: star-twinkle 2.6s ease-in-out infinite alternate;
-  transition: opacity 1.2s ease;
+  right: 0;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+}
+.horizon { bottom: 0; }
+.sky { top: 0; }
+.horizon img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
-.star-placeholder-hidden {
-  opacity: 0;
-  animation: none;
+/* On tall screens, frame the galaxy and planet at the top and the moon
+   and tree at the bottom. Blend the nebula into the gap between them.
+   All three views use the same cached still. */
+@media (orientation: portrait) {
+  .scene {
+    --chart-width: max(100vw, 86dvh);
+    --chart: url('/scenes/stars-still.webp');
+  }
+  .scene::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--chart) left 22% / max(144vw, 105dvh) auto no-repeat;
+  }
+  @media (min-aspect-ratio: 2/3) {
+    /* Tablets already show the nebula along the left edge of the hills. */
+    .scene::before { transform: scaleX(-1); }
+  }
+  .horizon, .sky::before {
+    width: var(--chart-width);
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+  .horizon {
+    mask-image: linear-gradient(transparent 24%, black 43%);
+  }
+  .sky { width: 100%; }
+  .sky::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--chart) center / 100% 100% no-repeat;
+    mask-image: linear-gradient(black 35%, transparent 48%);
+  }
 }
 
-@keyframes star-twinkle {
-  from { opacity: 0.55; }
-  to   { opacity: 1; }
+@keyframes twinkleFrames { to { transform: translateY(-100%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .sky > span {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: calc(var(--size) * 100%);
+    aspect-ratio: 1;
+    overflow: hidden;
+  }
+  @media (orientation: portrait) {
+    .sky > span {
+      left: var(--portrait-x);
+      top: var(--portrait-y);
+      width: calc(var(--size) * var(--chart-width));
+      mix-blend-mode: lighten;
+      mask-image: radial-gradient(closest-side, black 45%, transparent);
+    }
+  }
+  .sky > span > i {
+    display: block;
+    background: url('/scenes/twinkle.webp') no-repeat;
+    animation: twinkleFrames 1.5s steps(15, end) infinite;
+  }
 }
