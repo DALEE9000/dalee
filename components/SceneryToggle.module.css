@@ -18,6 +18,16 @@
 .toggle[data-splash] { right: 9px; }
 .toggle:focus-visible { outline: 2px solid #ffdc72; outline-offset: -3px; }
 .toggle:hover { color: #c6fff5; }
+.toggle svg { filter: drop-shadow(0 2px 0 #0b183c88); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .star { animation: twinkle 4s steps(3) infinite; }
+}
+@keyframes twinkle {
+  0%, 82%, 100% { opacity: 1; fill: #9dffe3; }
+  87% { opacity: 0.6; }
+  92% { opacity: 1; fill: white; }
+}
 
 /* The animation is the preceding sibling. Keep the page mounted so its
    library filters, player state and other controls survive the toggle. */

@@ -51,12 +51,10 @@ export default function SceneryToggle({ splash = false }) {
           <span>Click anywhere or press Esc to return</span>
         </span>
       ) : (
-        <svg width="34" height="24" viewBox="0 0 17 12" shapeRendering="crispEdges" aria-hidden="true">
-          <path fill="#0d1736" d="M0 5h1V4h1V3h2V2h2V1h5v1h2v1h2v1h1v1h1v2h-1v1h-1v1h-2v1h-2v1H6v-1H4V9H2V8H1V7H0z"/>
-          <path fill="currentColor" d="M1 5h1V4h2V3h2V2h5v1h2v1h2v1h1v2h-1v1h-2v1h-2v1H6V9H4V8H2V7H1z"/>
-          <path fill="#183652" d="M7 2h3v1h2v6h-2v1H7V9H5V3h2z"/>
-          <path fill="#6cf2cd" d="M6 5h1v2h3V4h1v4h-1v1H7V8H6z"/>
-          <path fill="white" d="M7 3h2v2H7z"/>
+        <svg width="32" height="28" viewBox="0 0 16 14" shapeRendering="crispEdges" aria-hidden="true">
+          <path fill="currentColor" d="M0 0h5v1.5H1.5V5H0zM11 0h5v5h-1.5V1.5H11zM0 9h1.5v3.5H5V14H0zM14.5 9H16v5h-5v-1.5h3.5z"/>
+          <path className={styles.star} fill="#9dffe3" d="M7.5 2.5h1v2h1v1h1v1h2v1h-2v1h-1v1h-1v2h-1v-2h-1v-1h-1v-1h-2v-1h2v-1h1v-1h1z"/>
+          <path fill="white" d="M7 6h2v2H7z"/>
         </svg>
       )}
     </button>
