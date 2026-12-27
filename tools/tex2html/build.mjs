@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { preprocess, graphicsPaths } from './lib/preprocess.mjs';
 import { renderMath } from './lib/math.mjs';
 import { processFigures } from './lib/figures.mjs';
+import { renderTikz } from './lib/tikz.mjs';
 import { splitProblems } from './lib/split.mjs';
 import { findVideos, videoHtml } from './lib/videos.mjs';
 
@@ -22,7 +23,10 @@ export async function buildManual({ repoRoot, doc, merged, outDir, figBase, repo
   const docDir = path.dirname(texPath);
   const docName = path.basename(texPath, '.tex');
 
-  const tex = preprocess(fs.readFileSync(merged ?? texPath, 'utf8'), { preset, repoRoot });
+  const source = fs.readFileSync(merged ?? texPath, 'utf8');
+  // TikZ pictures are compiled by LaTeX and re-enter as ordinary PDF figures
+  const tikz = renderTikz(preprocess(source, { preset, repoRoot }), { source, docDir });
+  const tex = tikz.tex;
 
   let html = execFileSync(
     'pandoc',
@@ -57,7 +61,7 @@ export async function buildManual({ repoRoot, doc, merged, outDir, figBase, repo
   for (const p of split.problems) fs.writeFileSync(path.join(probDir, `${p.slug}.html`), p.html);
   fs.writeFileSync(path.join(outDir, 'index.json'), JSON.stringify({ doc: docName, chapters: split.chapters }));
 
-  const errors = [...math.errors, ...figs.errors, ...split.errors];
+  const errors = [...tikz.errors, ...math.errors, ...figs.errors, ...split.errors];
   log(`${docName}: ${split.problems.length} problems, ${figs.count} figures` +
       (videoCount ? `, ${videoCount} videos` : '') +
       (errors.length ? `, ${errors.length} issue(s)` : ''));

@@ -43,6 +43,7 @@ tools/tex2html/
   build.mjs           one manual: TeX -> pandoc -> KaTeX -> figures -> split
   lib/preprocess.mjs  TeX rewrites before pandoc; presets "qs" (default) and "meyer"
   lib/math.mjs        server-side KaTeX plus the macro table
+  lib/tikz.mjs        tikzpicture -> PDF (compiled by pdflatex), then treated as a figure
   lib/figures.mjs     PDF/EPS/PNG figures -> SVG, dark neon recolour
   lib/split.mjs       chapter / section / problem splitting, footnotes
 public/solutions/<slug>/
@@ -67,6 +68,12 @@ manual whose markup differs from the `\qs` template (currently Meyer).
    rewrite `enumitem` labels; drop `\maketitle`, `\tableofcontents`,
    `\newpage` and friends. The Meyer preset first rewrites its
    `%Question N.M` + `\item` + tcolorbox items into `\qs`.
+2. TikZ: every `tikzpicture` (and a `\resizebox` holding several side by
+   side) is cut out, compiled in one `pdflatex` run under the manual's own
+   preamble with the `preview` package (one cropped page per picture), and
+   replaced by an `\includegraphics` of that page, so step 4 treats it like
+   any other figure. A picture that fails to compile is reported in the
+   build log and left out.
 2. `pandoc -f latex -t html5 --math-method=katex`.
 3. KaTeX on every math span. Rejected spans are logged and left in the page
    as a red `code.tex-error` block so they get fixed at the source.
@@ -174,7 +181,7 @@ Without steps 5 and 6 the manual still renders, just on the 15-minute cron.
 
 ## Known gaps
 
-- KaTeX has no `siunitx`, `\slashed`, `xy`, `tikz-cd`, inline `tikzpicture`,
+- KaTeX has no `siunitx`, `\slashed`, `xy`, `tikz-cd`, inline `\tikz` commands,
   or small caps (`\textsc` is mapped to `\mathrm`).
 - `\index`, running headers and `\printindex` are dropped.
 - Pandoc expands `\DeclarePairedDelimiter` / `\RenewDocumentCommand` only
