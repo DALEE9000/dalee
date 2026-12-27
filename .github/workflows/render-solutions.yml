@@ -32,6 +32,9 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
+    # A full rebuild takes a few minutes. Without a limit, a stalled package
+    # download holds the queue (concurrency above) for up to six hours.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,15 +50,33 @@ jobs:
         id: changes
         run: node tools/tex2html/build-all.mjs --check ${{ inputs.force && '--force' || '' }} >> "$GITHUB_OUTPUT"
 
+      - name: Restore downloaded TeX Live packages
+        if: steps.changes.outputs.needed == 'true'
+        # The .deb files (about 1 GB) come back from GitHub's cache instead of
+        # the Ubuntu mirror. apt still checks versions and downloads only what
+        # is missing, so a lost cache just means one slow run. Bump v1 to
+        # start a fresh cache after changing the package list below.
+        uses: actions/cache@v4
+        with:
+          path: ~/apt-archives
+          key: tex-debs-v1-${{ runner.os }}-${{ runner.arch }}
+
       - name: Install TeX Live, Pandoc and PDF tools
         if: steps.changes.outputs.needed == 'true'
         # pandoc from its release, not apt: Ubuntu's build is older than the
         # one the pipeline was developed against (3.12)
         run: |
+          mkdir -p ~/apt-archives/partial
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends poppler-utils ghostscript latexmk lmodern \
+          sudo apt-get install -y -q --no-install-recommends \
+            -o Dir::Cache::Archives="$HOME/apt-archives" -o APT::Keep-Downloaded-Packages=true \
+            poppler-utils ghostscript latexmk lmodern \
             texlive-font-utils texlive-latex-extra texlive-science texlive-pictures texlive-plain-generic \
             texlive-fonts-recommended texlive-fonts-extra cm-super
+          # leave only the package files, readable by the cache step
+          sudo rm -rf ~/apt-archives/partial ~/apt-archives/lock
+          sudo chown -R "$USER" ~/apt-archives
+          du -sh ~/apt-archives
           curl -fsSL -o /tmp/pandoc.deb https://github.com/jgm/pandoc/releases/download/3.12.1/pandoc-3.12.1-1-amd64.deb
           sudo dpkg -i /tmp/pandoc.deb
           pandoc --version | head -1
