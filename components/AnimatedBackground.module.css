@@ -1,8 +1,10 @@
-/* A wide chart scrolls up to the ridgeline, then stays behind the page. */
+/* Use stable viewport units so the artwork doesn't zoom as browser bars
+   slide away. Wide charts scroll up to the ridgeline, then stay in place. */
 .scene {
+  --chart-width: max(100vw, 100lvh * 4 / 3);
   position: sticky;
-  height: max(100dvh, 75vw);
-  top: min(0px, 100dvh - 75vw);
+  height: max(100lvh, 75vw);
+  top: min(0px, 100lvh - 75vw);
   overflow: clip;
   background-color: #0c031e;
 }
@@ -28,16 +30,17 @@
    All three views use the same cached still. */
 @media (orientation: portrait) {
   .scene {
-    --chart-width: max(100vw, 86dvh);
+    position: relative;
+    --chart-width: max(100vw, 86lvh);
     --chart: url('/scenes/stars-still.webp');
   }
   .scene::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: var(--chart) left 22% / max(144vw, 105dvh) auto no-repeat;
+    background: var(--chart) left 22% / max(144vw, 105lvh) auto no-repeat;
   }
-  @media (min-aspect-ratio: 2/3) {
+  @media (min-width: 600px) {
     /* Tablets already show the nebula along the left edge of the hills. */
     .scene::before { transform: scaleX(-1); }
   }
@@ -61,28 +64,27 @@
   }
 }
 
-@keyframes twinkleFrames { to { transform: translateY(-100%); } }
+/* Paint one frame directly on each star. A translated sheet can expand
+   its parent to the height of all 15 frames in WebKit. */
+@keyframes twinkleFrames { to { background-position-y: var(--loop-end); } }
 @media (prefers-reduced-motion: no-preference) {
   .sky > span {
+    --side: calc(var(--size) * var(--chart-width));
     position: absolute;
     left: var(--x);
     top: var(--y);
-    width: calc(var(--size) * 100%);
-    aspect-ratio: 1;
-    overflow: hidden;
+    width: var(--side);
+    height: var(--side);
+    background-image: url('/scenes/twinkle.webp');
+    background-repeat: no-repeat;
+    animation: twinkleFrames 1.5s steps(var(--frames), end) infinite;
   }
   @media (orientation: portrait) {
     .sky > span {
       left: var(--portrait-x);
       top: var(--portrait-y);
-      width: calc(var(--size) * var(--chart-width));
       mix-blend-mode: lighten;
       mask-image: radial-gradient(closest-side, black 45%, transparent);
     }
-  }
-  .sky > span > i {
-    display: block;
-    background: url('/scenes/twinkle.webp') no-repeat;
-    animation: twinkleFrames 1.5s steps(15, end) infinite;
   }
 }
