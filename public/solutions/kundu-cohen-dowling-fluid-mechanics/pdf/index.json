@@ -2,26 +2,26 @@
   "full": {
     "title": "Full Solutions",
     "file": "full.pdf",
-    "version": "978e96038d4885ee",
+    "version": "22ed2c752ef70c92",
     "pages": 36
   },
   "chapters": [
     {
       "title": "Chapter 2: Cartesian Tensors",
       "file": "chapter-2.pdf",
-      "version": "c1158f31b3bcd6e9",
+      "version": "23cb4858d7bc6746",
       "pages": 17
     },
     {
       "title": "Chapter 3: Kinematics",
       "file": "chapter-3.pdf",
-      "version": "a3522d8db25f825c",
+      "version": "4fd21ae5a4b39294",
       "pages": 15
     },
     {
       "title": "Chapter 12: Turbulence",
       "file": "chapter-12.pdf",
-      "version": "ae31f7645cb1e9ce",
+      "version": "5c92c7b784344acf",
       "pages": 8
     }
   ]

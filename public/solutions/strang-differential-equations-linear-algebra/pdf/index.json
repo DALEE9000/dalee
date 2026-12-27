@@ -2,26 +2,26 @@
   "full": {
     "title": "Full Solutions",
     "file": "full.pdf",
-    "version": "43f4a4653ddf42e9",
+    "version": "1bca0bb54bfa2bf5",
     "pages": 232
   },
   "chapters": [
     {
       "title": "Chapter 1: First Order Equations",
       "file": "chapter-1.pdf",
-      "version": "555ff9ec63cd1971",
+      "version": "666b344d38ec4686",
       "pages": 102
     },
     {
       "title": "Chapter 2: Second Order Equations",
       "file": "chapter-2.pdf",
-      "version": "4b35733642baa1db",
+      "version": "301778e75ff1c186",
       "pages": 74
     },
     {
       "title": "Chapter 8: Fourier and Laplace Transforms",
       "file": "chapter-8.pdf",
-      "version": "7f188a654d9c6433",
+      "version": "14c253dc63e55c5e",
       "pages": 60
     }
   ]
