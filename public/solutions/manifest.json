@@ -35,10 +35,10 @@
     "issues": 0
   },
   "griffiths-introduction-to-quantum-mechanics": {
-    "sha": "98a0e3b3b00ee0a8ec6e88081ccccdac7d31c60d",
+    "sha": "e39a2cb2d9e2b87bc3aac5a33e981a978f9cf881",
     "tool": "65dc1df0fda2",
-    "builtAt": "2026-12-31T21:32:07.315Z",
-    "problems": 41,
+    "builtAt": "2026-12-31T22:34:39.820Z",
+    "problems": 42,
     "issues": 0
   },
   "kundu-cohen-dowling-fluid-mechanics": {
