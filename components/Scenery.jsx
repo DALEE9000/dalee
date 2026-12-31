@@ -11,11 +11,12 @@ export default function Scenery({ scene, forecast }) {
   const { stargazer } = useContext(StargazerContext);
   // The city can start with the local clock and estimated moon while the
   // request is in flight. New astronomy mustn't restart the animation.
-  const visible = !stargazer && (scene === 'city' ? !!forecast.moon : !!scene && forecast.ready);
+  const ready = scene === 'study' || (scene === 'city' ? !!forecast.moon : forecast.ready);
+  const visible = !stargazer && !!scene && ready;
   useEffect(() => {
     current.current = forecast;
-    animation.current?.resume();
-  }, [forecast]);
+    if (scene !== 'study') animation.current?.resume();
+  }, [forecast, scene]);
   useEffect(() => {
     if (!visible) return;
     const canvas = ref.current;

@@ -23,7 +23,10 @@ export default function LayoutClient({children}: {children: React.ReactNode}) {
 
 function Background({path}: {path: string}) {
   const forecast = useWeather();
-  const scene = path === '/about' ? 'city' : path === '/research' ? 'coast' : null;
+  const scene = path === '/about' ? 'city'
+    : path === '/research' ? 'coast'
+    : path === '/nerd-corner' ? 'study'
+    : null;
   return (
     <>
       <div className="night-viewport"><AnimatedBackground forecast={forecast} /></div>

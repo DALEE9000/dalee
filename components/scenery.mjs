@@ -11,7 +11,8 @@ export function startScene(canvas, getForecast, scene) {
   if (params.get('view') === scene) canvas.dataset.preview = 'true'
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const city = scene === 'city'
-  const weather = weatherCycle(city ? 'calm' : params.get('weather'))
+  const study = scene === 'study'
+  const weather = weatherCycle(scene === 'coast' ? params.get('weather') : 'calm')
   const tourClock = params.get('time') === 'tour'
   let light, forecast, lastMinute, revision = 0
   let timer,
@@ -48,17 +49,13 @@ export function startScene(canvas, getForecast, scene) {
     } else if (!motion.matches && !document.hidden) {
       const cost = previous ? performance.now() - previous : 0
       timer = setTimeout(tick, Math.max(16, 1000 / (worker ? (city ? 20 : 15) : 10) - cost))
-    } else if (!document.hidden && forecast.hour == null && !tourClock) {
+    } else if (!study && !document.hidden && forecast.hour == null && !tourClock) {
       // In still mode only the clock advances, once at each minute boundary.
       timer = setTimeout(resume, 60020 - (Date.now() % 60000))
     }
   }
 
-  function tick() {
-    if (stopped || pending || document.hidden || (!worker && !compose)) return
-    const now = performance.now()
-    if (previous) t += clamp((now - previous) / 1000)
-    previous = now
+  function skyState() {
     const current = getForecast()
     const minute = Math.floor(Date.now() / 60000)
     if (current !== forecast || minute !== lastMinute || tourClock) {
@@ -71,7 +68,15 @@ export function startScene(canvas, getForecast, scene) {
       canvas.dataset.time = light.phase
       canvas.dataset.minute = String(Math.floor(light.minute))
     }
-    const state = { ...weather(t), light }
+    return { ...weather(t), light }
+  }
+
+  function tick() {
+    if (stopped || pending || document.hidden || (!worker && !compose)) return
+    const now = performance.now()
+    if (previous) t += clamp((now - previous) / 1000)
+    previous = now
+    const state = study ? undefined : skyState()
     if (worker) {
       pending = true
       worker.postMessage({ width, height, t, state })
@@ -101,14 +106,16 @@ export function startScene(canvas, getForecast, scene) {
     worker?.terminate()
     worker = undefined
     pending = false
-    const renderer = city ? await import('./city/scene.mjs') : await import('./coast/scene.mjs')
+    const renderer = study ? await import('./study/scene.mjs')
+      : city ? await import('./city/scene.mjs')
+      : await import('./coast/scene.mjs')
     compose = renderer.compose
     if (!stopped) resume()
   }
   if (typeof Worker === 'function' && typeof OffscreenCanvas === 'function') {
     try {
-      worker = city
-        ? new Worker(new URL('./city/city.worker.mjs', import.meta.url), { type: 'module' })
+      worker = study ? new Worker(new URL('./study/study.worker.mjs', import.meta.url), { type: 'module' })
+        : city ? new Worker(new URL('./city/city.worker.mjs', import.meta.url), { type: 'module' })
         : new Worker(new URL('./coast/coast.worker.mjs', import.meta.url), { type: 'module' })
       worker.onmessage = ({ data }) => present(data)
       worker.onerror = fallback

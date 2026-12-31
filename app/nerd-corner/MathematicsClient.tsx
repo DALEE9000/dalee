@@ -41,7 +41,7 @@ export default function MathematicsClient() {
 
   return (
     <>
-      <section id={homeStyles['mathematics']}>
+      <section id={homeStyles.mathematics} className={homeStyles.study}>
           {!context.stargazer && (
             <DivAnimation props={box1}>
               <MathematicsAnimation />

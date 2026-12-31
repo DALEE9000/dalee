@@ -402,6 +402,16 @@
   background-color: rgb(5 5 19 / 86%);
 }
 
+/* Keep the desk and notebook above the catalog on the landing page. */
+#mathematics.study {
+  row-gap: 0;
+  grid-template-rows: 75svh auto;
+}
+#mathematics.study .twinkle-box {
+  background-color: rgb(9 6 25 / 93%);
+  padding-block-start: clamp(18px, 3.5svh, 42px);
+}
+
 /* Long proofs should not create rotating textures tens of thousands of pixels tall. */
 @container (height > 1250px) {
   .twinkle-ring::before {
